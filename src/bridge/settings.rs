@@ -21,6 +21,9 @@ pub struct Settings {
     /// Desktop app: start serving as soon as the window opens.
     #[serde(default = "yes")]
     pub start_on_open: bool,
+    /// Desktop app: install new versions from GitHub by itself.
+    #[serde(default = "yes")]
+    pub auto_update: bool,
     /// Redirect the Navigraph AMDB host here, for aircraft that call it directly
     /// (iniBuilds A350, FlyByWire A380X). Needs administrator rights.
     #[serde(default)]
@@ -53,7 +56,7 @@ pub fn app_dir() -> PathBuf {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { version: 1, cache: true, cache_dir: app_dir().join("cache"), limit_mb: 2048, start_on_open: true, navigraph_redirect: false, fenix_charts: false, xplane: true, community_2020: None, community_2024: None }
+        Settings { version: 1, cache: true, cache_dir: app_dir().join("cache"), limit_mb: 2048, start_on_open: true, auto_update: true, navigraph_redirect: false, fenix_charts: false, xplane: true, community_2020: None, community_2024: None }
     }
 }
 

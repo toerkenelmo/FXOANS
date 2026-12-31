@@ -180,7 +180,7 @@ fn serve(settings: &Settings, opts: &Options, http_port: u16) -> Result<Running>
     if opts.xplane {
         if let Some(root) = crate::sources::xplane::local::detect_install() {
             match crate::output::xplane::install_script(&root, &format!("http://127.0.0.1:{http_port}")) {
-                Ok(_) => crate::term::success("X-Plane 12 moving map ready: Plugins > FlyWithLua > Macros > AMDB OANS"),
+                Ok(_) => crate::term::success("X-Plane 12 moving map ready: Plugins > FlyWithLua > Macros > FX OANS"),
                 Err(e) => crate::term::warn(&format!("X-Plane 12: {e:#}")),
             }
         }

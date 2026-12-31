@@ -7,6 +7,7 @@ use amdbgen::bridge::a350_oans;
 use amdbgen::bridge::desktop::{self, MapState, Sim, SimVersion, XPlaneState};
 use amdbgen::bridge::service::{self, Running};
 use amdbgen::bridge::settings::{dir_size, Settings};
+use amdbgen::bridge::updater;
 use native_windows_gui as nwg;
 use serde_json::{json, Value};
 use std::cell::RefCell;
@@ -20,7 +21,7 @@ use std::time::{Duration, Instant};
 
 const NAME: &str = "FX OANS";
 /// FX OANS's own version; the bridge inside it keeps the version its airports are marked with.
-const APP_VERSION: &str = "0.0.3";
+const APP_VERSION: &str = "0.0.4";
 
 /// A list of airports is being built: one at a time.
 static LIST_BUILDING: AtomicBool = AtomicBool::new(false);
@@ -36,6 +37,8 @@ struct Shared {
     /// Things to put in front of the user.
     say: Mutex<Vec<String>>,
     cache_bytes: Mutex<Option<u64>>,
+    /// A newer version, ready to be installed.
+    update: Mutex<Option<updater::Setup>>,
     notice: Mutex<Option<nwg::NoticeSender>>,
     log_file: Mutex<Option<File>>,
 }
@@ -212,6 +215,51 @@ fn setup_fenix_charts(on: bool, relaunched: bool) -> i32 {
     i32::from(!done)
 }
 
+/// `--update-maps`, after an update: bring the maps that are in the aircraft up to this version,
+/// and leave those that were switched off alone.
+fn update_maps() -> i32 {
+    let now = look_at_aircraft(&Settings::load().unwrap_or_default(), false);
+    let on = now.as_array().into_iter().flatten().filter(|a| a["on"] == true).filter_map(|a| a["id"].as_str());
+    let problems = on.filter(|id| !matches!(*id, "navigraph" | "xplane")).filter_map(|id| change_aircraft(id, true)).count();
+    i32::from(problems > 0)
+}
+
+/// Look for a newer version now and then, and have it ready. Waits while a simulator runs: an
+/// update must not take the map from a flight.
+fn keep_updated(shared: Arc<Shared>) {
+    let busy = || desktop::sim_running() || LIST_BUILDING.load(Ordering::Relaxed);
+    let mut wait = 20;
+    loop {
+        std::thread::sleep(Duration::from_secs(wait));
+        wait = 60;
+        if busy() || !Settings::load().unwrap_or_default().auto_update {
+            continue;
+        }
+        wait = 6 * 3600;
+        let found = updater::check(APP_VERSION).and_then(|r| match r {
+            Some(r) if !updater::tried(&r) => {
+                amdbgen::term::info(&format!("Downloading FX OANS {}", r.version));
+                updater::download(&r).map(Some)
+            }
+            _ => Ok(None),
+        });
+        match found {
+            Ok(None) => {}
+            Ok(Some(setup)) => {
+                while busy() {
+                    std::thread::sleep(Duration::from_secs(30));
+                }
+                *shared.update.lock().unwrap() = Some(setup);
+                shared.wake();
+            }
+            Err(e) => {
+                amdbgen::term::warn(&format!("Could not look for a new version: {e:#}"));
+                wait = 1800;
+            }
+        }
+    }
+}
+
 fn quit_running() -> i32 {
     i32::from(!instance::ask_to_quit(Duration::from_secs(15)))
 }
@@ -223,6 +271,7 @@ pub fn main() -> i32 {
     let headless = has("--install-a220")
         || has("--install-a320-oans")
         || has("--update-a320-oans")
+        || has("--update-maps")
         || has("--install-toolbar")
         || has("--uninstall-toolbar")
         || has("--uninstall")
@@ -236,6 +285,9 @@ pub fn main() -> i32 {
 
     if has("--quit") {
         return quit_running();
+    }
+    if has("--update-maps") {
+        return update_maps();
     }
     if has("--install-a220") {
         return install_map_everywhere();
@@ -641,6 +693,8 @@ impl App {
             self.start_serving();
         }
         self.look();
+        let shared = self.shared.clone();
+        std::thread::spawn(move || keep_updated(shared));
     }
 
     fn shutdown(&self) {
@@ -731,7 +785,7 @@ impl App {
                 "port": st.running.as_ref().map_or(amdbgen::bridge::DEFAULT_PORT, |r| r.http_port),
                 "uptime": st.running.as_ref().map(|r| r.started.elapsed().as_secs()),
                 "bytes": st.bytes, "planes": st.aircraft, "folders": folders,
-                "opts": {"start_on_open": s.start_on_open, "login": desktop::run_at_login(), "sim": desktop::start_with_sim(), "cache": s.cache, "folder": s.cache_dir.display().to_string(), "limit": s.limit_mb},
+                "opts": {"auto_update": s.auto_update, "start_on_open": s.start_on_open, "login": desktop::run_at_login(), "sim": desktop::start_with_sim(), "cache": s.cache, "folder": s.cache_dir.display().to_string(), "limit": s.limit_mb},
             });
             format!("app.state({state})")
         };
@@ -770,6 +824,13 @@ impl App {
         }
         if let Some(b) = self.shared.cache_bytes.lock().unwrap().take() {
             self.state.borrow_mut().bytes = Some(b);
+        }
+        if let Some(setup) = self.shared.update.lock().unwrap().take() {
+            let serving = matches!(self.state.borrow().phase, Phase::Serving | Phase::Starting);
+            match setup.start(self.ui.window.visible(), serving) {
+                Ok(()) => amdbgen::term::info(&format!("Updating to FX OANS {}", setup.version)),
+                Err(e) => amdbgen::term::warn(&format!("Update to {}: {e:#}", setup.version)),
+            }
         }
         let said = std::mem::take(&mut *self.shared.say.lock().unwrap());
         for s in said {
@@ -983,10 +1044,12 @@ impl App {
         let result = match id {
             "login" => desktop::set_run_at_login(on, &exe),
             "sim" => desktop::set_start_with_sim(on, &exe).map(|_| ()),
-            "start_on_open" | "cache" => {
+            "start_on_open" | "cache" | "auto_update" => {
                 let mut st = self.state.borrow_mut();
                 if id == "cache" {
                     st.settings.cache = on;
+                } else if id == "auto_update" {
+                    st.settings.auto_update = on;
                 } else {
                     st.settings.start_on_open = on;
                 }

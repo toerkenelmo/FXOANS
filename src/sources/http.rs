@@ -37,7 +37,7 @@ impl Http {
             agent: cfg.new_agent(),
             min_interval: Duration::from_millis(min_interval_ms),
             last: Mutex::new(None),
-            user_agent: format!("amdbgen/{} (+https://github.com/amdbgen)", env!("CARGO_PKG_VERSION")),
+            user_agent: "FX-OANS (+https://github.com/toerkenelmo/FXOANS)".to_string(),
         }
     }
 

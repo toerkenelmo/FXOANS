@@ -329,7 +329,7 @@ fn report_package(r: &mut String, pkg: &Path, origin: &str, m: Option<&Manifest>
 pub fn collect(dir: &Path, filter: Option<&str>) -> Result<PathBuf> {
     let now = chrono::Local::now();
     let mut r = String::new();
-    let _ = writeln!(r, "AMDB Bridge aircraft report");
+    let _ = writeln!(r, "FX OANS aircraft report");
     let _ = writeln!(r, "version {}  ·  {}", env!("CARGO_PKG_VERSION"), now.format("%Y-%m-%d %H:%M"));
     if let Some(f) = filter {
         let _ = writeln!(r, "packages matching: {f}");
@@ -391,10 +391,10 @@ pub fn collect(dir: &Path, filter: Option<&str>) -> Result<PathBuf> {
     }
 
     let _ = writeln!(r, "\n======================================================================");
-    let _ = writeln!(r, "Send this file together with the AMDB-Bridge-log file saved next to it.");
+    let _ = writeln!(r, "Send this file together with the FX-OANS-log file saved next to it.");
 
     fs::create_dir_all(dir).with_context(|| format!("create {}", dir.display()))?;
-    let path = dir.join(format!("AMDB-Bridge-aircraft-report-{}.txt", now.format("%Y%m%d-%H%M%S")));
+    let path = dir.join(format!("FX-OANS-aircraft-report-{}.txt", now.format("%Y%m%d-%H%M%S")));
     fs::write(&path, scrub(&r)).with_context(|| format!("write {}", path.display()))?;
     Ok(path)
 }
@@ -405,7 +405,7 @@ pub fn save_log_copy(dir: &Path) -> Result<Option<PathBuf>> {
     let log = super::settings::app_dir().join("bridge.log");
     let Ok(bytes) = fs::read(&log) else { return Ok(None) };
     fs::create_dir_all(dir).with_context(|| format!("create {}", dir.display()))?;
-    let path = dir.join(format!("AMDB-Bridge-log-{}.txt", chrono::Local::now().format("%Y%m%d-%H%M%S")));
+    let path = dir.join(format!("FX-OANS-log-{}.txt", chrono::Local::now().format("%Y%m%d-%H%M%S")));
     fs::write(&path, scrub(&String::from_utf8_lossy(&bytes))).with_context(|| format!("write {}", path.display()))?;
     Ok(Some(path))
 }

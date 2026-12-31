@@ -50,6 +50,7 @@ zip = { version = "6", default-features = false, features = ["deflate"] }
 # zlib-rs: the fast pure-Rust inflate, which reading OSM extracts spends most of its time in.
 flate2 = { version = "1", features = ["zlib-rs"] }
 brotli = "8"
+sha2 = "0.10"
 webp = { version = "0.3", default-features = false }
 pdf-writer = "0.12"
 base64 = "0.23"

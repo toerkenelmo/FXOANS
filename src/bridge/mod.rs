@@ -19,7 +19,6 @@ pub mod oans_labels;
 pub mod patcher;
 pub mod platform;
 pub mod progress;
-pub mod planner;
 pub mod server;
 pub mod service;
 pub mod settings;
@@ -27,6 +26,7 @@ pub mod simbrief;
 pub mod store;
 pub mod taxi;
 pub mod tls;
+pub mod updater;
 
 pub const DEFAULT_PORT: u16 = 8770;
 

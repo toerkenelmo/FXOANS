@@ -1,4 +1,4 @@
--- AMDB OANS - an A380-style airport moving map for X-Plane 12 (FlyWithLua NG+)
+-- FX OANS - an A380-style airport moving map for X-Plane 12 (FlyWithLua NG+)
 --
 -- Draws the airport you are at from amdb-bridge: pavement, runways, terminals,
 -- taxiway guidance lines, holding positions, and taxiway, runway, stand and terminal
@@ -7,7 +7,7 @@
 -- airport on demand and sends it here.
 --
 -- Start the bridge with:  amdb-bridge serve --xplane
--- Then in the sim: Plugins > FlyWithLua > FlyWithLua Macros > "AMDB OANS", or bind a
+-- Then in the sim: Plugins > FlyWithLua > FlyWithLua Macros > "FX OANS", or bind a
 -- key to the command "amdb/oans/toggle".
 
 local BRIDGE = "http://127.0.0.1:8770/" --@BRIDGE@
@@ -82,7 +82,7 @@ local function bind(name, ...)
         if pcall(dataref, name, path) then return end
     end
     _G[name] = 0
-    logMsg("AMDB OANS: no dataref for " .. name)
+    logMsg("FX OANS: no dataref for " .. name)
 end
 bind("amdb_lat", "sim/flightmodel/position/latitude")
 bind("amdb_lon", "sim/flightmodel/position/longitude")
@@ -427,7 +427,7 @@ function amdb_open()
     if wnd then return end
     poll_at = 0
     wnd = float_wnd_create(560, 620, 1, true)
-    float_wnd_set_title(wnd, "AMDB OANS")
+    float_wnd_set_title(wnd, "FX OANS")
     float_wnd_set_imgui_builder(wnd, "amdb_build")
     float_wnd_set_onclose(wnd, "amdb_closed")
 end
@@ -437,5 +437,5 @@ function amdb_close() if wnd then float_wnd_destroy(wnd) end wnd = nil end
 function amdb_toggle() if wnd then amdb_close() else amdb_open() end end
 
 do_often("amdb_tick()")
-add_macro("AMDB OANS", "amdb_open()", "amdb_close()", "deactivate")
-create_command("amdb/oans/toggle", "Toggle the AMDB airport moving map", "amdb_toggle()", "", "")
+add_macro("FX OANS", "amdb_open()", "amdb_close()", "deactivate")
+create_command("amdb/oans/toggle", "Toggle the FX OANS airport moving map", "amdb_toggle()", "", "")

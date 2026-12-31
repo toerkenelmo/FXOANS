@@ -1,5 +1,7 @@
-; FX OANS installer (Inno Setup 6). Keeps AMDB Bridge's AppId, so that it takes its place rather than
-; standing beside it: both answer the same address and patch the same aircraft.
+; FX OANS installer (Inno Setup 6). The AppId is an earlier program's, so that it takes that one's
+; place rather than standing beside it: both answer the same address and patch the same aircraft.
+; /UPDATE=t[w][s] is how FX OANS updates itself: the maps that are switched on are brought up to
+; date, no others are added, and the program opens again (w: with its window, s: serving).
 ; Build with: build.ps1
 
 #ifndef AppVersion
@@ -62,8 +64,6 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#Root}\target\release\fx-oans.exe"; DestDir: "{app}"; DestName: "{#AppExe}"; Flags: ignoreversion
-Source: "{#Root}\target\release\amdb-bridge.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Root}\target\release\amdbgen.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\packages\msfs-a220-amm\*"; DestDir: "{app}\msfs\zzz-amdb-a220-amm"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Root}\packages\msfs-a320-oans\*"; DestDir: "{app}\msfs\amdb-a320-oans"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Root}\packages\msfs-a350-oans\*"; DestDir: "{app}\msfs\amdb-a350-oans"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -77,6 +77,8 @@ Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ign
 Type: filesandordirs; Name: "{app}\msfs\amdb-a320-oans"
 Type: filesandordirs; Name: "{app}\msfs\amdb-a350-oans"
 Type: files; Name: "{app}\AMDB Bridge.exe"
+Type: files; Name: "{app}\amdb-bridge.exe"
+Type: files; Name: "{app}\amdbgen.exe"
 Type: files; Name: "{app}\FBI.exe"
 Type: files; Name: "{autoprograms}\FBI.lnk"
 Type: files; Name: "{autodesktop}\FBI.lnk"
@@ -90,16 +92,18 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Parameters: "--adopt"; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Parameters: "--install-a220"; StatusMsg: "Installing the A220 moving map..."; Tasks: a220map; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Parameters: "--install-a320-oans"; StatusMsg: "Adding the A320 OANS to the Fenix A320..."; Tasks: a320oans; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--install-a220"; StatusMsg: "Installing the A220 moving map..."; Tasks: a220map; Check: not IsUpdate; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--install-a320-oans"; StatusMsg: "Adding the A320 OANS to the Fenix A320..."; Tasks: a320oans; Check: not IsUpdate; Flags: runhidden waituntilterminated
 ; Unticked, a copy already in the simulator is still brought up to this version.
-Filename: "{app}\{#AppExe}"; Parameters: "--update-a320-oans"; StatusMsg: "Updating the A320 OANS..."; Tasks: not a320oans; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Parameters: "--install-a330-oans"; StatusMsg: "Adding the A330 OANS to the Headwind A330..."; Tasks: a330oans; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Parameters: "--update-a330-oans"; StatusMsg: "Updating the A330 OANS..."; Tasks: not a330oans; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Parameters: "--install-oans"; StatusMsg: "A350 + A380 OANS..."; Tasks: oans; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Parameters: "--setup-navigraph on"; StatusMsg: "FlyByWire A380X..."; Tasks: a380x; Flags: runhidden waituntilterminated
-Filename: "{app}\{#AppExe}"; Parameters: "--run-at-login on"; Tasks: startup; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--update-a320-oans"; StatusMsg: "Updating the A320 OANS..."; Tasks: not a320oans; Check: not IsUpdate; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--install-a330-oans"; StatusMsg: "Adding the A330 OANS to the Headwind A330..."; Tasks: a330oans; Check: not IsUpdate; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--update-a330-oans"; StatusMsg: "Updating the A330 OANS..."; Tasks: not a330oans; Check: not IsUpdate; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--install-oans"; StatusMsg: "A350 + A380 OANS..."; Tasks: oans; Check: not IsUpdate; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--setup-navigraph on"; StatusMsg: "FlyByWire A380X..."; Tasks: a380x; Check: not IsUpdate; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "--run-at-login on"; Tasks: startup; Check: not IsUpdate; Flags: runhidden waituntilterminated
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,FX OANS}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\{#AppExe}"; Parameters: "--update-maps"; Check: IsUpdate; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "{code:OpenAgain}"; Check: IsUpdate; Flags: nowait runasoriginaluser
 
 [UninstallRun]
 ; Takes the A220 map back out of every simulator (restoring any map it set aside), and
@@ -107,6 +111,41 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,FX OANS}"; Flags: p
 Filename: "{app}\{#AppExe}"; Parameters: "--uninstall"; RunOnceId: "FXOANSCleanup"; Flags: runhidden waituntilterminated
 
 [Code]
+var
+  Installed: Boolean;
+
+function IsUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|}') <> '';
+end;
+
+function OpenAgain(Param: String): String;
+begin
+  Result := '';
+  if Pos('w', ExpandConstant('{param:UPDATE|}')) = 0 then
+    Result := '--tray ';
+  if Pos('s', ExpandConstant('{param:UPDATE|}')) > 0 then
+    Result := Result + '--serve';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    Installed := True;
+end;
+
+{ An update that did not go through leaves the old version: open that again. }
+procedure DeinitializeSetup();
+var
+  Code: Integer;
+begin
+  if IsUpdate and not Installed then
+  try
+    Exec(ExpandConstant('{app}\{#AppExe}'), OpenAgain(''), '', SW_SHOWNORMAL, ewNoWait, Code);
+  except
+  end;
+end;
+
 { Ask a copy running in the notification area to quit, so files can be replaced. }
 procedure QuitRunningCopy(Exe: String);
 var
@@ -139,7 +178,7 @@ begin
   begin
     Data := ExpandConstant('{localappdata}\amdb-bridge');
     if DirExists(Data) and not UninstallSilent() then
-      if MsgBox('Also delete AMDB Bridge''s settings and the airports it built?' + #13#10#13#10 +
+      if MsgBox('Also delete FX OANS''s settings and the airports it built?' + #13#10#13#10 +
                 'These are in ' + Data + ' (or the folder you chose for them). Keep them if you plan to reinstall.',
                 mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
         DelTree(Data, True, True, True);

@@ -795,7 +795,7 @@ fn serve(a: ServeArgs) -> Result<()> {
         let port = if a.http_port == 0 { super::DEFAULT_PORT } else { a.http_port };
         match crate::sources::xplane::local::detect_install() {
             Some(root) => match crate::output::xplane::install_script(&root, &format!("http://127.0.0.1:{port}")) {
-                Ok(p) => crate::term::success(&format!("X-Plane moving map installed: {} - open it from Plugins > FlyWithLua > Macros > AMDB OANS", p.display())),
+                Ok(p) => crate::term::success(&format!("X-Plane moving map installed: {} - open it from Plugins > FlyWithLua > Macros > FX OANS", p.display())),
                 Err(e) => crate::term::warn(&format!("could not install the X-Plane script: {e:#}")),
             },
             None => crate::term::warn("--xplane: no X-Plane 12 install found; the /xp/ route still works if you install tools/xplane/amdb_oans.lua yourself"),

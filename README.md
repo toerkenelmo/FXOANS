@@ -40,8 +40,13 @@ of the map on the display is estimated. Picking a BTV exit, panning and clicking
 2. Switch your aircraft on under **Aircraft**.
 3. Keep FX OANS running while you fly.
 
-The setup is not signed, so Windows may warn about it. It takes the place of an installed AMDB
-Bridge. An update of an aircraft takes the map out; FX OANS puts it back the next time it starts.
+The setup is not signed, so Windows may warn about it. An update of an aircraft takes the map out; FX OANS puts it back the next time it starts.
+
+## Updates
+
+FX OANS updates itself. While it runs and no simulator does, it asks GitHub for a newer release of this
+repository every six hours, checks the setup against the SHA-256 GitHub gives for it, installs it without
+a window and opens again. Aircraft you switched off stay off. **Settings** has a switch for it.
 
 ## Installation (Deutsch)
 
@@ -50,8 +55,10 @@ Bridge. An update of an aircraft takes the map out; FX OANS puts it back the nex
 3. FX OANS beim Fliegen laufen lassen.
 
 Im A350 und A380 erscheint die Karte mit dem ND-Bereich auf **ZOOM**, im Fenix A320 beim Drehen
-über 10 NM hinaus oder am Boden mit **ARPT**. Das Setup ist nicht signiert, Windows kann deshalb warnen. Eine installierte
-AMDB Bridge wird ersetzt.
+über 10 NM hinaus oder am Boden mit **ARPT**. Das Setup ist nicht signiert, Windows kann deshalb warnen.
+
+Neue Versionen installiert FX OANS von selbst, sobald kein Simulator läuft. Abschalten lässt sich das
+unter **Einstellungen**.
 
 ## Build
 
@@ -71,8 +78,9 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## Credits and licences
 
-FX OANS is based on [AMDB Bridge / Free Airport Mapping DB](https://github.com/Vihaan2012-cmyk/Free-Airport-Mapping-DB)
-by Vihaan2012-cmyk, which provides the airport data and the map server, under the [MIT licence](LICENSE).
+FX OANS is a project of its own, under the [MIT licence](LICENSE). It contains code by Vihaan2012-cmyk and
+loads airports built by [Free Airport Mapping DB](https://github.com/Vihaan2012-cmyk/Free-Airport-Mapping-DB);
+it is not affiliated with that project.
 
 - `packages/msfs-a330-oans`, `packages/msfs-amdb-oans-toolbar` and `tools/fenix-oans` contain FlyByWire
   Simulations' A380X OANS, under the GPL 3.0 (licence in each folder).
