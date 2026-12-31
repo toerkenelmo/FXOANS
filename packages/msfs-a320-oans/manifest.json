@@ -4,8 +4,8 @@
   "title": "FX OANS for the Fenix A320",
   "manufacturer": "",
   "creator": "FX OANS",
-  "package_version": "0.0.2",
+  "package_version": "0.0.3",
   "minimum_game_version": "1.0.0",
   "export_type": "Community",
-  "release_notes": { "neutral": { "LastUpdate": "No compass rose; speeds and wind are the aircraft's own", "OlderHistory": "" } }
+  "release_notes": { "neutral": { "LastUpdate": "Aprons in the grey of the taxiways", "OlderHistory": "" } }
 }

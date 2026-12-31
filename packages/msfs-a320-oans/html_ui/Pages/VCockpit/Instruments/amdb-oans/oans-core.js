@@ -8,9 +8,9 @@
     // The colours of an Airbus airport map: black ground, grey pavement, white runway paint,
     // yellow taxiways, cyan ranges, the aircraft in magenta.
     var C = {
-        ground: "#000000", water: "#0c2236", road: "#17181a", shoulder: "#1d1f21", apron: "#2f3235",
-        stand: "#383c40", taxiway: "#5d6165", runway: "#26282a", runwayEdge: "#ffffff", mark: "#ffffff",
-        line: "#c9b400", standLine: "#6e6620", exit: "#c9b400", hold: "#ff2a1a", building: "#2b5f73",
+        ground: "#000000", water: "#0c2236", road: "#17181a", shoulder: "#1d1f21", apron: "#5d6165",
+        stand: "#5d6165", taxiway: "#5d6165", runway: "#26282a", runwayEdge: "#ffffff", mark: "#ffffff",
+        line: "#c9b400", standLine: "#a3930f", exit: "#c9b400", hold: "#ff2a1a", building: "#2b5f73",
         terminal: "#3d8ba6", closed: "#8a3a2f", twyText: "#ffff00", rwyText: "#ffffff", standText: "#c8ccd0",
         bldText: "#00ffff", own: "#ff94ff", ink: "#ffffff", cyan: "#00ffff",
         amber: "#ff9a00", lineOrange: "#ff8c1a", lineBlue: "#4aa3ff"
@@ -247,7 +247,8 @@
             c.beginPath(); f.lines.forEach(function (l) { l.forEach(function (p, i) { if (i) { c.lineTo(p[0], p[1]); } else { c.moveTo(p[0], p[1]); } }); });
             c.strokeStyle = C.taxiway; c.lineWidth = Math.max(f.p.width || 24, 1.5 / scale); c.lineCap = "round"; c.stroke(); c.lineCap = "butt";
         });
-        fill("apronelement", C.apron);
+        // The outline closes the narrow strips data leaves between an apron and its piers.
+        fill("apronelement", C.apron); stroke("apronelement", C.apron, 1, 16);
         if (near) { fill("parkingstandarea", C.stand); }
         fill("deicingarea", "#34504f");
         fill("taxiwayelement", C.taxiway); stroke("taxiwayelement", C.taxiway, 1);

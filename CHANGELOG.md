@@ -1,5 +1,10 @@
 # Changelog
 
+## FX OANS 0.0.3 (2026-12-31)
+
+- Aprons and stands are in the same grey as the taxiways, without patches and edges, for example
+  at Frankfurt Terminal 3. Narrow gaps between aprons and piers are closed.
+
 ## FX OANS 0.0.2 (2026-12-31)
 
 - The compass rose and range rings are gone; the range is written at the lower left.
