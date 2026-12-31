@@ -30,9 +30,9 @@ Simulator, with its own map server. No Navigraph subscription needed.
 | Synaptic A220 | own moving map | on the ground |
 | FlyByWire A380X | the aircraft's own, served by FX OANS | needs administrator rights |
 
-**State:** tested on copies of the aircraft's files and in a browser with simulated values. The
-A350, A380 and Fenix maps are not confirmed in the simulator yet, and on the A350 the place of the
-map on the display is estimated. Picking a BTV exit, panning and clicking are not there yet.
+**State:** the Fenix A320 map is confirmed in the simulator. The A350 and A380 maps are tested on
+copies of the aircraft's files and in a browser, not yet in the simulator, and on the A350 the place
+of the map on the display is estimated. Picking a BTV exit, panning and clicking are not there yet.
 
 ## Install
 
