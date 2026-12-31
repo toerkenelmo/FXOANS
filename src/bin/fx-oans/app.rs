@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 
 const NAME: &str = "FX OANS";
 /// FX OANS's own version; the bridge inside it keeps the version its airports are marked with.
-const APP_VERSION: &str = "0.0.1";
+const APP_VERSION: &str = "0.0.2";
 
 /// A list of airports is being built: one at a time.
 static LIST_BUILDING: AtomicBool = AtomicBool::new(false);

@@ -1,5 +1,10 @@
 # Changelog
 
+## FX OANS 0.0.2 (2026-12-31)
+
+- The compass rose and range rings are gone; the range is written at the lower left.
+- GS, TAS and wind are the aircraft's own again, through a corner the map leaves open.
+
 ## FX OANS 0.0.1 (2026-12-31)
 
 First version, based on AMDB Bridge 1.2.15. It was out for a few hours as 1.0.0 and 1.0.1; the

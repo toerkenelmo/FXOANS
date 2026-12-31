@@ -4,8 +4,8 @@
 1 RT_MANIFEST "amdb-bridge-gui.manifest"
 
 1 VERSIONINFO
-FILEVERSION 0,0,1,0
-PRODUCTVERSION 0,0,1,0
+FILEVERSION 0,0,2,0
+PRODUCTVERSION 0,0,2,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -15,12 +15,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Based on AMDB Bridge (Free Airport Mapping DB)"
       VALUE "FileDescription", "FX OANS - airport maps for flight simulators"
-      VALUE "FileVersion", "0.0.1"
+      VALUE "FileVersion", "0.0.2"
       VALUE "InternalName", "fx-oans"
       VALUE "LegalCopyright", "MIT licence"
       VALUE "OriginalFilename", "FX OANS.exe"
       VALUE "ProductName", "FX OANS"
-      VALUE "ProductVersion", "0.0.1"
+      VALUE "ProductVersion", "0.0.2"
     END
   END
   BLOCK "VarFileInfo"

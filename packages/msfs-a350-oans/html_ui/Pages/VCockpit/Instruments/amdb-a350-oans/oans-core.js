@@ -12,9 +12,11 @@
         stand: "#383c40", taxiway: "#5d6165", runway: "#26282a", runwayEdge: "#ffffff", mark: "#ffffff",
         line: "#c9b400", standLine: "#6e6620", exit: "#c9b400", hold: "#ff2a1a", building: "#2b5f73",
         terminal: "#3d8ba6", closed: "#8a3a2f", twyText: "#ffff00", rwyText: "#ffffff", standText: "#c8ccd0",
-        bldText: "#00ffff", own: "#ff94ff", lubber: "#ffff00", ink: "#ffffff", green: "#00ff00", cyan: "#00ffff",
-        amber: "#ff9a00", lineOrange: "#ff8c1a", lineBlue: "#4aa3ff", ring: "#ffffff"
+        bldText: "#00ffff", own: "#ff94ff", ink: "#ffffff", cyan: "#00ffff",
+        amber: "#ff9a00", lineOrange: "#ff8c1a", lineBlue: "#4aa3ff"
     };
+    // The corner the aircraft shows GS, TAS and wind in: part of the width, and pixels down.
+    var WINDOW = [0.34, 112];
     var LAYERS = ["aerodromereferencepoint", "water", "serviceroad", "taxiwayshoulder", "runwayshoulder", "apronelement", "parkingstandarea",
         "deicingarea", "taxiwayelement", "blastpad", "stopway", "runwaydisplacedarea", "runwayelement", "runwaymarking", "paintedcenterline",
         "standguidanceline", "taxiwayguidanceline", "runwayexitline", "taxiwayholdingposition", "constructionarea",
@@ -319,14 +321,14 @@
     };
 
     /**
-     * state: { lat, lon, hdg (true), gs, mode: "PLAN"|"ARC"|"NAV", range (NM), message }
+     * state: { lat, lon, hdg (true), mode: "PLAN"|"ARC"|"NAV", range (NM), message }
      */
     OansMap.prototype.draw = function (s) {
         var c = this.ctx, w = this.w, h = this.h, a = this.airport, k = this.k;
         c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = C.ground; c.fillRect(0, 0, w, h);
         var arc = s.mode === "ARC", plan = s.mode === "PLAN";
         var cx = w / 2, cy = arc ? h * 0.80 : h * 0.52;
-        // The selected range reaches the outer ring in ARC; in NAV and PLAN, across the rose.
+        // The selected range is what an Airbus rose would show: ahead to its arc in ARC, across it in NAV and PLAN.
         var ring = arc ? h * 0.66 : Math.min(w, h) * 0.41;
         var scale = ring / (s.range * NM * (arc ? 1 : 0.5));
         var own = a ? a.xy(s.lat, s.lon) : [0, 0], rot = plan ? 0 : s.hdg * Math.PI / 180;
@@ -342,9 +344,10 @@
             c.translate(at[0], at[1]); c.rotate(-rot); c.drawImage(this.sheet, -this.size / 2, -this.size / 2, this.size, this.size); c.setTransform(k, 0, 0, k, 0, 0);
             this._labels(screen);
         }
-        this._rings(cx, cy, ring, s, arc, plan);
         if (a) { this._own(screen(own), plan ? s.hdg * Math.PI / 180 : 0); }
         this._bars(s, a, a ? a.under(own) : null);
+        // Left open for the aircraft's own speeds and wind, which its display draws underneath.
+        c.clearRect(0, 0, w * WINDOW[0], WINDOW[1]);
     };
     OansMap.prototype._labels = function (screen) {
         var c = this.ctx, w = this.w, h = this.h;
@@ -366,44 +369,6 @@
             c.fillText(l.text, p[0], p[1] + 1);
         }
     };
-    OansMap.prototype._rings = function (cx, cy, ring, s, arc, plan) {
-        var c = this.ctx, k, a0 = arc ? -Math.PI * 0.86 : 0, a1 = arc ? -Math.PI * 0.14 : Math.PI * 2;
-        c.strokeStyle = C.ring; c.lineWidth = 2; c.setLineDash([12, 12]);
-        c.beginPath(); c.arc(cx, cy, ring / 2, a0, a1); c.stroke(); c.setLineDash([]);
-        c.lineWidth = 2.4; c.beginPath(); c.arc(cx, cy, ring, a0, a1); c.stroke();
-        var hdg = plan ? 0 : s.hdg;
-        c.fillStyle = C.ink; c.textAlign = "center"; c.textBaseline = "middle";
-        for (k = 0; k < 72; k++) {
-            var rel = ((k * 5 - hdg + 540) % 360) - 180;
-            if (arc && Math.abs(rel) > 50) { continue; }
-            var ten = k % 2 === 0, thirty = k % 6 === 0;
-            c.save(); c.translate(cx, cy); c.rotate(rel * Math.PI / 180);
-            if (!plan || thirty) { c.lineWidth = 2.4; c.beginPath(); c.moveTo(0, -ring); c.lineTo(0, -ring - (ten ? 16 : 9)); c.stroke(); }
-            // The figures turn with the rose, as on the display they are modelled on.
-            if (ten && (arc || thirty)) {
-                c.font = (thirty ? 27 : 19) + "px " + FONT;
-                c.fillText(plan ? ["N", "3", "6", "E", "12", "15", "S", "21", "24", "W", "30", "33"][k / 6] : String(k / 2), 0, -ring - (thirty ? 32 : 28));
-            }
-            c.restore();
-        }
-        if (!arc && !plan) {
-            // The fixed marks every 45 degrees round the rose.
-            for (k = 1; k < 8; k++) {
-                c.save(); c.translate(cx, cy); c.rotate(k * Math.PI / 4); c.fillStyle = C.ink;
-                c.beginPath(); c.moveTo(0, -ring - 2); c.lineTo(-8, -ring - 17); c.lineTo(8, -ring - 17); c.closePath(); c.fill(); c.restore();
-            }
-        }
-        c.fillStyle = C.cyan; c.font = "22px " + FONT;
-        var full = s.range / (arc ? 1 : 2), a = arc ? -0.70 : -2.25, self = this;
-        [0.5, 1].forEach(function (f) {
-            var x = cx + Math.sin(a) * ring * f, y = cy - Math.cos(a) * ring * f, t = String(Math.round(full * f * 1000) / 1000);
-            x = Math.max(34, Math.min(self.w - 34, x));
-            var tw = c.measureText(t).width + 8; c.fillStyle = "#000000"; c.fillRect(x - tw / 2, y - 13, tw, 25); c.fillStyle = C.cyan; c.fillText(t, x, y);
-        });
-        if (!plan) {
-            c.strokeStyle = C.lubber; c.lineWidth = 5; c.lineCap = "butt"; c.beginPath(); c.moveTo(cx, cy - ring - 18); c.lineTo(cx, cy - ring + 18); c.stroke();
-        }
-    };
     /** The aircraft as Airbus draws it on this map: fuselage, wings and tailplane as bars, nose
      *  up, crossing where the aircraft is. The same size at every range. */
     OansMap.prototype._own = function (p, rot) {
@@ -422,15 +387,7 @@
             c.strokeStyle = "#000000"; c.lineWidth = 7; c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y);
             return c.measureText(text).width;
         };
-        var x = 14 + write("GS", 14, 32, 18, C.ink);
-        x += 6 + write(String(Math.round(s.gs)), x + 6, 32, 25, C.green);
-        x += 18; x += write("TAS", x, 32, 18, C.ink); write(s.tas > 30 ? String(Math.round(s.tas)) : "---", x + 6, 32, 25, C.green);
-        if (s.windSpeed >= 1) {
-            var from = (Math.round(s.windDir) % 360) || 360;
-            write(("00" + from).slice(-3) + "/" + Math.round(s.windSpeed), 14, 62, 23, C.green);
-            c.save(); c.translate(34, 92); c.rotate((from + 180 - (s.mode === "PLAN" ? 0 : s.hdg)) * Math.PI / 180);
-            c.strokeStyle = C.green; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 17); c.lineTo(0, -15); c.moveTo(-7, -5); c.lineTo(0, -16); c.lineTo(7, -5); c.stroke(); c.restore();
-        }
+        write(s.range + " NM", 14, h - 26, 22, C.cyan);
         if (a) {
             write(a.icao + (a.iata ? "  " + a.iata : ""), w - 14, 32, 25, C.ink, "right");
             if (a.name) {
