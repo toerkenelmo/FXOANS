@@ -6,7 +6,6 @@
 pub mod a350_oans;
 pub mod charts;
 pub mod cli;
-pub mod colour_lines;
 pub mod compat;
 pub mod dataset;
 pub mod desktop;
@@ -15,6 +14,7 @@ pub mod enroute;
 pub mod export;
 pub mod filed;
 pub mod hosts;
+pub mod live;
 pub mod oans_labels;
 pub mod patcher;
 pub mod platform;

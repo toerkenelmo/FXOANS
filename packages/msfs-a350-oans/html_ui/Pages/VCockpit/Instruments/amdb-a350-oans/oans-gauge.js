@@ -72,24 +72,25 @@ class AmdbOansGauge extends BaseInstrument {
             return get(icao + "?projection=EPSG%3A4326&include=" + AmdbOans.LAYERS.join(",")).then(function (body) {
                 var airport = new AmdbOans.Airport(icao, body);
                 self.map.setAirport(airport); self.message = "";
-                self.colours(airport, get);
+                self.present(airport, get);
             });
         }).catch(function (e) {
             self.message = self.map.airport ? "" : "START FX OANS";
             console.warn("[fx-oans] " + e);
-            if (!/fetch|network/i.test(String(e))) { self.tell("ERROR " + e); }
+            if (!/fetch|network|Type error/i.test(String(e))) { self.tell("ERROR " + e); }
         }).then(function () { self.busy = false; });
     }
 
-    /** The map is shown without waiting for these; a server too busy is asked again. */
-    colours(airport, get, again) {
+    /** OpenStreetMap's present state, laid over the map when it comes; the map does not wait
+     *  for it. A server too busy is asked again. */
+    present(airport, get, again) {
         var self = this;
-        get(airport.icao + "/colourlines").then(function (fc) {
-            airport.addColours(fc);
+        get(airport.icao + "/live").then(function (live) {
+            airport.update(live);
             if (self.map.airport === airport) { self.map.drawn = null; }
         }).catch(function (e) {
-            console.warn("[fx-oans] blue and orange lines: " + e);
-            if ((again || 0) < 3) { setTimeout(function () { if (self.map.airport === airport) { self.colours(airport, get, (again || 0) + 1); } }, 60000); }
+            console.warn("[fx-oans] OpenStreetMap: " + e);
+            if ((again || 0) < 5) { setTimeout(function () { if (self.map.airport === airport) { self.present(airport, get, (again || 0) + 1); } }, 30000); }
         });
     }
 }

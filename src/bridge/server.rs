@@ -408,7 +408,7 @@ fn stand_base_name(name: &str) -> &str {
 
 /// A building name short enough to label on a moving map, as AMDB idents are (`T1`,
 /// `TERMINAL 2`); OpenStreetMap gives full names such as `Terminal do Aeroporto da Madeira`.
-fn short_building_name(name: &str) -> String {
+pub(crate) fn short_building_name(name: &str) -> String {
     const LIMIT: usize = 16;
     let words: Vec<&str> = name.split_whitespace().collect();
     if let Some(i) = words.iter().position(|w| w.eq_ignore_ascii_case("terminal")) {
@@ -664,14 +664,19 @@ fn handle(store: Arc<Store>, req: Request) {
                 }
             };
             match layer_name {
-                // Not one of Navigraph's layers: for the A350 OANS, which draws them over the yellow lines.
-                Some("colourlines") => match super::colour_lines::of(&store.out.join(icao.to_uppercase()), icao, ap.manifest.bbox.unwrap_or([ap.manifest.arp[1] - 0.05, ap.manifest.arp[0] - 0.03, ap.manifest.arp[1] + 0.05, ap.manifest.arp[0] + 0.03])) {
-                    Ok(v) => respond_json(req, 200, v.to_string()),
-                    Err(e) => {
-                        crate::term::warn(&format!("[{icao}] Blue and orange taxi lines: {e:#}"));
-                        respond_json(req, 503, json!({"error": format!("{e:#}")}).to_string());
+                // Not Navigraph's: what the FX OANS displays lay over the built airport. The lines
+                // alone are for displays installed by version 1.0.
+                Some(what @ ("live" | "colourlines")) => {
+                    let [lat, lon] = [ap.manifest.arp[0], ap.manifest.arp[1]];
+                    match super::live::of(&store.out.join(icao.to_uppercase()), icao, ap.manifest.bbox.unwrap_or([lon - 0.05, lat - 0.03, lon + 0.05, lat + 0.03])) {
+                        Ok(v) if what == "live" => respond_json(req, 200, v.to_string()),
+                        Ok(v) => respond_json(req, 200, v.get("colourline").cloned().unwrap_or_else(|| json!({"type":"FeatureCollection","features":[]})).to_string()),
+                        Err(e) => {
+                            crate::term::warn(&format!("[{icao}] OpenStreetMap: {e:#}"));
+                            respond_json(req, 503, json!({"error": format!("{e:#}")}).to_string());
+                        }
                     }
-                },
+                }
                 Some(name) => {
                     // Single layer: the bare FeatureCollection.
                     match layer_from_client_name(name).filter(|l| feattype(*l).is_some()) {

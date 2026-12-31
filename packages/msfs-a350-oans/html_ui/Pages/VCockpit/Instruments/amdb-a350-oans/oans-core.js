@@ -61,21 +61,58 @@
         this.kx = 111319.49 * Math.cos(this.lat0 * Math.PI / 180); this.ky = 111132.95;
         this.layers = {};
         LAYERS.forEach(function (name) {
-            self.layers[name] = ((body[name] && body[name].features) || []).map(function (f) {
-                var lines = [], box = [1e9, 1e9, -1e9, -1e9];
-                eachLine(f.geometry, function (l) {
-                    lines.push(l.map(function (c) {
-                        var p = self.xy(c[1], c[0]);
-                        box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[1]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[1]);
-                        return p;
-                    }));
-                });
-                var pt = f.geometry && f.geometry.type === "Point" ? self.xy(f.geometry.coordinates[1], f.geometry.coordinates[0]) : null;
-                return { p: f.properties || {}, lines: lines, box: box, pt: pt };
-            });
+            self.layers[name] = self._layer(body[name]);
         });
         this._names();
     }
+    /** A served layer in metres: each feature's properties, lines, box and point. */
+    Airport.prototype._layer = function (fc) {
+        var self = this;
+        return ((fc && fc.features) || []).map(function (f) {
+            var lines = [], box = [1e9, 1e9, -1e9, -1e9];
+            eachLine(f.geometry, function (l) {
+                lines.push(l.map(function (c) {
+                    var p = self.xy(c[1], c[0]);
+                    box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[1]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[1]);
+                    return p;
+                }));
+            });
+            var pt = f.geometry && f.geometry.type === "Point" ? self.xy(f.geometry.coordinates[1], f.geometry.coordinates[0]) : null;
+            return { p: f.properties || {}, lines: lines, box: box, pt: pt };
+        });
+    };
+    /** Lay OpenStreetMap's present state over the airport as it was built. The built one's taxi
+     *  lines, names, stands and holding positions give way where OpenStreetMap has about as
+     *  much, so that an airport it hardly knows keeps what there is. */
+    Airport.prototype.update = function (live) {
+        var self = this, now = {}, L = this.layers;
+        ["taxiwayguidanceline", "taxiwayholdingposition", "standguidanceline", "parkingstandlocation", "apronelement", "verticalpolygonalstructure"].forEach(function (n) { now[n] = self._layer(live[n]); });
+        var named = function (list) {
+            var t = 0;
+            list.forEach(function (f) { if (f.p.idlin) { f.lines.forEach(function (l) { for (var i = 1; i < l.length; i++) { t += dist(l[i - 1], l[i]); } }); } });
+            return t;
+        };
+        var had = named(L.taxiwayguidanceline), has = named(now.taxiwayguidanceline);
+        if (has > 0 && has >= had * 0.5) {
+            L.taxiwayguidanceline = now.taxiwayguidanceline;
+            // Drawn as pavement too: a taxiway newer than the built airport has none there.
+            this.paths = now.taxiwayguidanceline;
+            L.runwayexitline = [];
+            // A building site of the built airport's day may long be a taxiway.
+            L.constructionarea = [];
+            if (now.taxiwayholdingposition.length >= L.taxiwayholdingposition.length * 0.5) { L.taxiwayholdingposition = now.taxiwayholdingposition; }
+        }
+        if (now.parkingstandlocation.length && now.parkingstandlocation.length >= L.parkingstandlocation.length * 0.5) {
+            L.parkingstandlocation = now.parkingstandlocation; L.standguidanceline = now.standguidanceline;
+        }
+        L.apronelement = now.apronelement.concat(L.apronelement);
+        if (now.verticalpolygonalstructure.some(function (b) { return b.p.ident; })) {
+            L.verticalpolygonalstructure.forEach(function (b) { if (/terminal/i.test(b.p.ident || "")) { b.p.ident = null; } });
+        }
+        L.verticalpolygonalstructure = L.verticalpolygonalstructure.concat(now.verticalpolygonalstructure);
+        this._names();
+        this.addColours(live.colourline);
+    };
     Airport.prototype.xy = function (lat, lon) { return [(lon - this.lon0) * this.kx, (lat - this.lat0) * this.ky]; };
     Airport.prototype._names = function () {
         // Places a taxiway's name can go: along its line, the best first -- those far from
@@ -187,7 +224,15 @@
             });
             return any;
         }
-        function fill(name, colour, pick) { if (trace(name, pick)) { c.fillStyle = colour; c.fill("evenodd"); } }
+        // Each area on its own: even-odd is for its holes, and would cancel out two that overlap.
+        function fill(name, colour, pick) {
+            c.fillStyle = colour;
+            a.layers[name].forEach(function (f) {
+                if (f.box[2] < view[0] || f.box[0] > view[2] || f.box[3] < view[1] || f.box[1] > view[3] || (pick && !pick(f))) { return; }
+                c.beginPath(); f.lines.forEach(function (l) { c.moveTo(l[0][0], l[0][1]); for (var i = 1; i < l.length; i++) { c.lineTo(l[i][0], l[i][1]); } });
+                c.fill("evenodd");
+            });
+        }
         function stroke(name, colour, px, metres, pick) { if (trace(name, pick)) { c.strokeStyle = colour; c.lineWidth = Math.max(px / scale, metres || 0); c.stroke(); } }
         var isArea = function (f) { var l = f.lines[0]; return l && l.length > 3 && l[0][0] === l[l.length - 1][0] && l[0][1] === l[l.length - 1][1]; };
         var isLine = function (f) { return !isArea(f); };
@@ -195,6 +240,11 @@
         fill("water", C.water);
         if (near) { fill("serviceroad", C.road, isArea); stroke("serviceroad", C.road, 1, 6, isLine); }
         fill("taxiwayshoulder", C.shoulder); fill("runwayshoulder", C.shoulder);
+        (a.paths || []).forEach(function (f) {
+            if (f.box[2] < view[0] - 50 || f.box[0] > view[2] + 50 || f.box[3] < view[1] - 50 || f.box[1] > view[3] + 50) { return; }
+            c.beginPath(); f.lines.forEach(function (l) { l.forEach(function (p, i) { if (i) { c.lineTo(p[0], p[1]); } else { c.moveTo(p[0], p[1]); } }); });
+            c.strokeStyle = C.taxiway; c.lineWidth = Math.max(f.p.width || 24, 1.5 / scale); c.lineCap = "round"; c.stroke(); c.lineCap = "butt";
+        });
         fill("apronelement", C.apron);
         if (near) { fill("parkingstandarea", C.stand); }
         fill("deicingarea", "#34504f");
@@ -233,7 +283,7 @@
         // one place its name can go.
         var again = [];
         a.twy.forEach(function (t) {
-            var r = radius(t.id), need = Math.min(18, 11 / scale);
+            var r = radius(t.id), need = Math.min(8, 9 / scale);
             for (var i = 0; i < t.pts.length; i++) {
                 if (inside(t.pts[i].at) && t.pts[i].clear >= need && free(t.pts[i].at, r)) { add("twy", t.id, t.pts[i].at, size, r); again.push(t); return; }
             }

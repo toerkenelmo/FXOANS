@@ -5,15 +5,15 @@ Simulator, with its own map server. No Navigraph subscription needed.
 
 *Deutsche Anleitung weiter unten.*
 
-| A320 (NAV) | A380 (ARC) |
+| A320 (NAV) | A380 (PLAN) |
 |---|---|
-| ![FX OANS in NAV at Munich](docs/images/a320-nav-eddm.png) | ![FX OANS in ARC at Munich](docs/images/a380-arc-eddm.png) |
+| ![FX OANS in NAV at Frankfurt](docs/images/a320-nav-eddf.png) | ![FX OANS in PLAN at Munich](docs/images/a380-plan-eddm.png) |
 
 *Rendered outside the simulator, with real airport data.*
 
 ## What it does
 
-- Every taxiway named along its own line, long ones more than once
+- Every taxiway named along its own line, as OpenStreetMap has it today
 - **Blue and orange taxi lines** in their colours, where OpenStreetMap has them (Munich, Frankfurt, ...)
 - Shows where you are: `TWY W1 BLUE`, `RWY 08L/26R`
 - Runways, holding positions, stands and terminals; ranges 5, 2, 1, 0.5 and 0.2 NM in ARC, NAV and PLAN

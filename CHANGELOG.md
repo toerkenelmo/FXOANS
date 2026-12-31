@@ -1,21 +1,20 @@
 # Changelog
 
-## FX OANS 1.0.1 (2026-12-31)
+## FX OANS 0.0.1 (2026-12-31)
 
-- Fenix A320: the ARPT button shows the map while taxiing, at 0.5 NM. It goes again when ARPT is
-  switched off or the aircraft picks up speed for take-off.
-- The displays report to the FX OANS log when they load, when the map comes on, and what failed.
+First version, based on AMDB Bridge 1.2.15. It was out for a few hours as 1.0.0 and 1.0.1; the
+number now says how early it is.
+
+- An airport map of its own for the iniBuilds A350 V2 and A380 and the Fenix A320. On the Fenix
+  it replaces the FlyByWire OANS, and with it brake to vacate, the map data panel and flags.
+- Taxiways, their names, stands, holding positions, aprons and terminals are taken from
+  OpenStreetMap as it is today, over the airport built ahead of time. Until now Munich and
+  Frankfurt showed names that are no longer in use, and Munich lacked N2 to N5.
+- Blue and orange taxi lines in their colours.
+- Fenix A320: the ARPT button shows the map while taxiing, at 0.5 NM.
+- A new window, dark, in English and German, with a log the displays report to.
+- Finds Steam and Xbox app simulators, and aircraft in `Community2024`.
 - The setup closes a running FX OANS by itself.
-- The airport is loaded on the ground before the map is switched on.
-
-## FX OANS 1.0.0 (2026-12-31)
-
-- First version, based on AMDB Bridge 1.2.15.
-- An airport map of its own for the iniBuilds A350 V2 and A380 and the Fenix A320, with blue and
-  orange taxi lines from OpenStreetMap. On the Fenix it replaces the FlyByWire OANS, and with it
-  brake to vacate, the map data panel and flags.
-- A new window, dark, in English and German.
-- Finds Steam and Xbox app simulators also where the path is not UTF-8, and aircraft in `Community2024`.
 - Approach charts and the tablet charts are gone.
 
 Earlier versions, as AMDB Bridge:
