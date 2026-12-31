@@ -313,7 +313,7 @@
             var r = String(b.p.ident).length * 4.2;
             if (scale > 0.12 && inside(at) && free(at, r)) { add("bld", String(b.p.ident).toUpperCase(), at, 14, r); }
         });
-        if (scale > 0.55) {
+        if (scale > 0.3) {
             a.layers.parkingstandlocation.forEach(function (s) {
                 if (s.pt && s.p.idstd && inside(s.pt) && free(s.pt, 13)) { add("std", s.p.idstd, s.pt, 13, 13); }
             });

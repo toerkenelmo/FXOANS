@@ -36,6 +36,18 @@ pub const A350: Aircraft = Aircraft {
     displays: [("$DU_INNER_L", "side=L,0,0,1638,1024"), ("$DU_INNER_R", "side=R,0,0,1638,1024")],
 };
 
+/// iniBuilds A350 for MSFS 2020 (the "V1"). Best-effort paths: on MSFS 2020 the aircraft
+/// keeps its panel.cfg in the SimObject itself, not in an attachment, and names the ND
+/// displays as the V2 does. Untested against a real install; where the layout differs,
+/// nothing is written (install reports the panel is laid out differently).
+pub const A350V1: Aircraft = Aircraft {
+    id: "a350v1",
+    name: "iniBuilds A350 (MSFS 2020)",
+    package: "inibuilds-aircraft-a350",
+    panel: "SimObjects/Airplanes/iniBuilds_A350_900/panel/panel.cfg",
+    displays: [("$DU_INNER_L", "side=L,0,0,1638,1024"), ("$DU_INNER_R", "side=R,0,0,1638,1024")],
+};
+
 pub const A380: Aircraft = Aircraft {
     id: "a380",
     name: "iniBuilds A380",
@@ -44,7 +56,7 @@ pub const A380: Aircraft = Aircraft {
     displays: [("$ND_CPT", "side=L&nd=full,0,0,768,1024"), ("$ND_FO", "side=R&nd=full,0,0,768,1024")],
 };
 
-pub const ALL: [&Aircraft; 2] = [&A350, &A380];
+pub const ALL: [&Aircraft; 3] = [&A350, &A350V1, &A380];
 
 /// The aircraft's package: in this Community folder, or in MSFS 2024's Community2024 beside it.
 fn home(community: &Path, a: &Aircraft) -> Option<PathBuf> {

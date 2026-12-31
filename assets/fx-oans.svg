@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b323c"/>
+      <stop offset="1" stop-color="#0f1217"/>
+    </linearGradient>
+    <linearGradient id="rwy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a525e"/>
+      <stop offset="1" stop-color="#363d47"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <!-- two runways -->
+  <g stroke="url(#rwy)" stroke-linecap="round" fill="none">
+    <line x1="60" y1="196" x2="206" y2="70" stroke-width="30"/>
+    <line x1="74" y1="78" x2="196" y2="186" stroke-width="22"/>
+  </g>
+  <!-- runway centre dashes -->
+  <line x1="60" y1="196" x2="206" y2="70" stroke="#e9edf2" stroke-width="2.6" stroke-dasharray="9 11" stroke-linecap="round"/>
+  <!-- ND range arc -->
+  <path d="M40 150 A92 92 0 0 1 150 40" fill="none" stroke="#39b7d6" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+  <!-- own-ship aircraft symbol (ND style) -->
+  <g stroke-linecap="round">
+    <g stroke="#000000" stroke-opacity="0.55">
+      <line x1="128" y1="96" x2="128" y2="178" stroke-width="22"/>
+      <line x1="90" y1="132" x2="166" y2="132" stroke-width="22"/>
+      <line x1="112" y1="166" x2="144" y2="166" stroke-width="22"/>
+    </g>
+    <g stroke="#ff39c0">
+      <line x1="128" y1="96" x2="128" y2="178" stroke-width="12"/>
+      <line x1="90" y1="132" x2="166" y2="132" stroke-width="12"/>
+      <line x1="112" y1="166" x2="144" y2="166" stroke-width="12"/>
+    </g>
+  </g>
+</svg>

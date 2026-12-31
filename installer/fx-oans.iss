@@ -29,7 +29,7 @@ VersionInfoVersion={#AppVersion}
 ; offering an install for all users is there for those who want it.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-DefaultDirName={autopf}\{#AppName}
+DefaultDirName={localappdata}\Programs\FXOANS
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
@@ -65,10 +65,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#Root}\target\release\fx-oans.exe"; DestDir: "{app}"; DestName: "{#AppExe}"; Flags: ignoreversion
 Source: "{#Root}\packages\msfs-a220-amm\*"; DestDir: "{app}\msfs\zzz-amdb-a220-amm"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#Root}\packages\msfs-a320-oans\*"; DestDir: "{app}\msfs\amdb-a320-oans"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#Root}\packages\msfs-a350-oans\*"; DestDir: "{app}\msfs\amdb-a350-oans"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Root}\dist\packages\msfs-a320-oans\*"; DestDir: "{app}\msfs\amdb-a320-oans"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Root}\dist\packages\msfs-a350-oans\*"; DestDir: "{app}\msfs\amdb-a350-oans"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Root}\packages\msfs-a330-oans\*"; DestDir: "{app}\msfs\amdb-a330-oans"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#Root}\tools\xplane\amdb_oans.lua"; DestDir: "{app}\xplane"; Flags: ignoreversion
 Source: "{#Root}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion

@@ -4,7 +4,7 @@
 
 use crate::instance::{self, Instance};
 use amdbgen::bridge::a350_oans;
-use amdbgen::bridge::desktop::{self, MapState, Sim, SimVersion, XPlaneState};
+use amdbgen::bridge::desktop::{self, MapState, Sim, SimVersion};
 use amdbgen::bridge::service::{self, Running};
 use amdbgen::bridge::settings::{dir_size, Settings};
 use amdbgen::bridge::updater;
@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 const NAME: &str = "FX OANS";
 /// FX OANS's own version; the bridge inside it keeps the version its airports are marked with.
-const APP_VERSION: &str = "0.0.4";
+const APP_VERSION: &str = "0.0.5";
 
 /// A list of airports is being built: one at a time.
 static LIST_BUILDING: AtomicBool = AtomicBool::new(false);
@@ -220,7 +220,7 @@ fn setup_fenix_charts(on: bool, relaunched: bool) -> i32 {
 fn update_maps() -> i32 {
     let now = look_at_aircraft(&Settings::load().unwrap_or_default(), false);
     let on = now.as_array().into_iter().flatten().filter(|a| a["on"] == true).filter_map(|a| a["id"].as_str());
-    let problems = on.filter(|id| !matches!(*id, "navigraph" | "xplane")).filter_map(|id| change_aircraft(id, true)).count();
+    let problems = on.filter(|id| *id != "navigraph").filter_map(|id| change_aircraft(id, true)).count();
     i32::from(problems > 0)
 }
 
@@ -439,15 +439,6 @@ fn look_at_aircraft(settings: &Settings, serving_redirect: bool) -> Value {
     out.push(over("a220", &|_| true, &|s| desktop::a220_map_state(&s.community), &|_| true));
     out.push(over("a320", &|s| desktop::a320_oans_fits(&s.community), &|s| desktop::a320_oans_state(&s.community), &|s| desktop::fenix_in_community(&s.community)));
     out.push(over("a330", &|s| desktop::a330_oans_fits(&s.community), &|s| desktop::a330_oans_state(&s.community), &|s| !amdbgen::bridge::patcher::scan_a330_oans(&s.community).is_empty()));
-    let x = desktop::xplane_state().map(|(_, s)| s);
-    let state = match &x {
-        None => "absent",
-        Some(XPlaneState::NoFlyWithLua) => "nofwl",
-        Some(_) if !settings.xplane => "off",
-        Some(XPlaneState::ScriptMissing) => "atstart",
-        Some(XPlaneState::Installed) => "ready",
-    };
-    out.push(item("xplane", settings.xplane, x.is_some(), state, None));
     Value::Array(out)
 }
 
@@ -991,11 +982,6 @@ impl App {
     fn aircraft(&self, id: String, on: bool) {
         match id.as_str() {
             "navigraph" => self.navigraph(on),
-            "xplane" => {
-                self.state.borrow_mut().settings.xplane = on;
-                self.save();
-                self.look();
-            }
             _ => {
                 let (settings, serving) = {
                     let mut st = self.state.borrow_mut();

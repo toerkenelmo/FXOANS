@@ -24,15 +24,21 @@ Simulator, with its own map server. No Navigraph subscription needed.
 | Aircraft | Map | Shown when |
 |---|---|---|
 | iniBuilds A350 V2 | FX OANS | ND range on ZOOM |
+| iniBuilds A350 V1 (MSFS 2020) | FX OANS | ND range on ZOOM |
 | iniBuilds A380 | FX OANS | ND range on ZOOM |
 | Fenix A320 | FX OANS | ND range turned past 10 NM, or ARPT while taxiing |
 | Headwind A330 | FlyByWire's OANS | ND range turned past 10 NM |
 | Synaptic A220 | own moving map | on the ground |
 | FlyByWire A380X | the aircraft's own, served by FX OANS | needs administrator rights |
 
-**State:** the Fenix A320 map is confirmed in the simulator. The A350 and A380 maps are tested on
-copies of the aircraft's files and in a browser, not yet in the simulator, and on the A350 the place
-of the map on the display is estimated. Picking a BTV exit, panning and clicking are not there yet.
+To pick a **BTV** exit (A350/A380), hand the ND back to the aircraft's own OANS: bind a button to the
+local variable `L:FX_OANS_HIDE` (both NDs) or `L:FX_OANS_HIDE_CAPT` / `L:FX_OANS_HIDE_FO` (one ND) with
+MobiFlight, FSUIPC or a WINWING panel. While it is set, our map hides and the original map, with its BTV
+selection, is shown; clear it to bring our map back.
+
+**State:** the Fenix A320 map is confirmed in the simulator. The A350 V2 and A380 maps are tested on
+copies of the aircraft's files and in a browser, not yet in the simulator, and on the A350 the place of
+the map on the display is estimated. The A350 V1 (MSFS 2020) support is built but completely untested.
 
 ## Install
 
@@ -40,7 +46,10 @@ of the map on the display is estimated. Picking a BTV exit, panning and clicking
 2. Switch your aircraft on under **Aircraft**.
 3. Keep FX OANS running while you fly.
 
-The setup is not signed, so Windows may warn about it. An update of an aircraft takes the map out; FX OANS puts it back the next time it starts.
+It installs into `%LOCALAPPDATA%\Programs\FXOANS` and needs no administrator rights. The setup is not
+signed, so Windows may warn about it. An update of an aircraft takes the map out; FX OANS puts it back
+the next time it starts. If you upgrade from an older build that installed under a different folder
+(for example `AMDB Bridge`), uninstall that first so the new one lands in the FXOANS folder.
 
 ## Updates
 

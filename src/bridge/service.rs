@@ -16,13 +16,11 @@ pub struct Options {
     pub navigraph_redirect: bool,
     /// Redirect the Fenix A320 tablet's Navigraph hosts here (needs administrator rights).
     pub fenix_charts: bool,
-    /// Install the X-Plane moving map when X-Plane 12 is found.
-    pub xplane: bool,
 }
 
 impl Options {
     pub fn from_settings(s: &Settings) -> Options {
-        Options { navigraph_redirect: s.navigraph_redirect, fenix_charts: false, xplane: s.xplane }
+        Options { navigraph_redirect: s.navigraph_redirect, fenix_charts: false }
     }
 }
 
@@ -176,14 +174,6 @@ fn serve(settings: &Settings, opts: &Options, http_port: u16) -> Result<Running>
     }
     if fenix_charts {
         crate::term::success("Serving the Fenix A320's tablet charts too");
-    }
-    if opts.xplane {
-        if let Some(root) = crate::sources::xplane::local::detect_install() {
-            match crate::output::xplane::install_script(&root, &format!("http://127.0.0.1:{http_port}")) {
-                Ok(_) => crate::term::success("X-Plane 12 moving map ready: Plugins > FlyWithLua > Macros > FX OANS"),
-                Err(e) => crate::term::warn(&format!("X-Plane 12: {e:#}")),
-            }
-        }
     }
     // Only where the A320 OANS is installed: a Fenix update drops the lines that load it.
     for sim in desktop::detect_sims() {

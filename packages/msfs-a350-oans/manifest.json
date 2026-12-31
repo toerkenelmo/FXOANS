@@ -4,8 +4,8 @@
   "title": "FX OANS for the iniBuilds A350 and A380",
   "manufacturer": "",
   "creator": "FX OANS",
-  "package_version": "0.0.4",
+  "package_version": "0.0.5",
   "minimum_game_version": "1.0.0",
   "export_type": "Community",
-  "release_notes": { "neutral": { "LastUpdate": "Same map as 0.0.3", "OlderHistory": "" } }
+  "release_notes": { "neutral": { "LastUpdate": "Gates show sooner; A350 BTV toggle", "OlderHistory": "" } }
 }

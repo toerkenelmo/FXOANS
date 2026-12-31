@@ -341,7 +341,6 @@ pub fn collect(dir: &Path, filter: Option<&str>) -> Result<PathBuf> {
     let _ = writeln!(r, "  local certificate trusted:       {}", super::tls::is_trusted());
     let settings = Settings::load();
     let _ = writeln!(r, "  A350/A380X option on:            {}", settings.as_ref().map_or(false, |s| s.navigraph_redirect));
-    let _ = writeln!(r, "  X-Plane 12:                      {}", desktop::xplane_state().map_or("not found".to_string(), |(p, s)| format!("{} ({s:?})", p.display())));
 
     let sims = desktop::detect_sims();
     if sims.is_empty() {

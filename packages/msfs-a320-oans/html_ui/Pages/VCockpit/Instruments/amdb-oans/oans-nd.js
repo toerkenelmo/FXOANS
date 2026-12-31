@@ -2,7 +2,8 @@
 // program and keep their place in one variable per side, as the H: events below do:
 //   L:AMDB_OANS_ZOOM (captain), L:AMDB_OANS_ZOOM_FO: 0 = off, 1 to 5 = 5, 2, 1, 0.5, 0.2 NM.
 //   H:AMDB_OANS_TOGGLE, _RANGE_DEC, _RANGE_INC; H:AMDB_OANS_FO_... for the first officer.
-// At taxi speed the ARPT button shows the map as well, at 0.5 NM; the knob goes on from there.
+// On the ground the map is on by itself (0.5 NM) and cannot be switched off; the knob only
+// changes the range. It turns off once the aircraft leaves the ground for take-off.
 class AmdbFenixOans extends AmdbOansGauge {
     get templateID() { return "AmdbOansNd"; }
     get isInteractive() { return true; }
@@ -14,26 +15,29 @@ class AmdbFenixOans extends AmdbOansGauge {
         this.modeVar = "L:S_FCU_EFIS" + (fo ? 2 : 1) + "_ND_MODE";
         this.events = fo ? "AMDB_OANS_FO_" : "AMDB_OANS_";
         this.fo = fo;
-        this.arptVar = "L:I_FCU_EFIS" + (fo ? 2 : 1) + "_ARPT";
-        this.taxi = false; this.arpt = false; this.byArpt = false;
+        this.taxi = false; this.byAuto = false;
         this.place(0, 0, 768, 768);
     }
 
     who() { return "Fenix " + (this.fo ? "F/O" : "CAPT"); }
 
-    /** Follow the ARPT light: on while taxiing turns the map on, off or picking up speed for
-     *  take-off turns it off again. One the knob turned on is left alone. */
-    followArpt(zoom) {
+    /** On the ground (and below taxi speed) the map is on by itself and cannot be switched off:
+     *  a knob set to off is turned back on at 0.5 NM, the range is otherwise the knob's. Leaving
+     *  the ground for take-off turns off a map that was only on because of this. */
+    autoGround(zoom) {
         var gs = this.num("GROUND VELOCITY", "knots");
-        this.taxi = !!this.num("SIM ON GROUND", "bool") && gs < (this.taxi ? 60 : 30);
-        var arpt = this.taxi && this.num(this.arptVar) > 0.5, was = this.arpt;
-        this.arpt = arpt;
-        if (arpt === was) { return zoom; }
-        var to = zoom;
-        if (arpt && zoom === 0) { to = 4; this.byArpt = true; }
-        if (!arpt) { if (this.byArpt) { to = 0; } this.byArpt = false; }
-        if (to !== zoom) { SimVar.SetSimVarValue(this.zoomVar, "number", to); }
-        return to;
+        var ground = !!this.num("SIM ON GROUND", "bool") && gs < (this.taxi ? 60 : 30);
+        if (ground) {
+            this.taxi = true;
+            this.byAuto = true;
+            if (zoom === 0) { zoom = 4; SimVar.SetSimVarValue(this.zoomVar, "number", 4); }
+            return zoom;
+        }
+        if (this.taxi) {
+            this.taxi = false;
+            if (this.byAuto) { this.byAuto = false; SimVar.SetSimVarValue(this.zoomVar, "number", 0); return 0; }
+        }
+        return zoom;
     }
 
     onInteractionEvent(args) {
@@ -51,7 +55,7 @@ class AmdbFenixOans extends AmdbOansGauge {
             this.map.resize(768, 768, k);
             this.nd.style.width = this.nd.style.height = 768 * k + "px";
         }
-        var zoom = this.followArpt(Math.round(this.num(this.zoomVar)));
+        var zoom = this.autoGround(Math.round(this.num(this.zoomVar)));
         var mode = { 2: "NAV", 3: "ARC", 4: "PLAN" }[Math.round(this.num(this.modeVar))];
         return zoom > 0 && mode ? { mode: mode, range: [5, 2, 1, 0.5, 0.2][Math.min(zoom, 5) - 1] } : null;
     }

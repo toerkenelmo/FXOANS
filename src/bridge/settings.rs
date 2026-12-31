@@ -34,9 +34,6 @@ pub struct Settings {
     /// bridge.
     #[serde(default)]
     pub fenix_charts: bool,
-    /// Install the X-Plane 12 moving map and serve its route when X-Plane is found.
-    #[serde(default = "yes")]
-    pub xplane: bool,
     /// MSFS 2020's Community folder, chosen by hand: used instead of the one its settings
     /// file leads to, for a simulator whose settings file does not lead to the right one.
     #[serde(default)]
@@ -56,7 +53,7 @@ pub fn app_dir() -> PathBuf {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { version: 1, cache: true, cache_dir: app_dir().join("cache"), limit_mb: 2048, start_on_open: true, auto_update: true, navigraph_redirect: false, fenix_charts: false, xplane: true, community_2020: None, community_2024: None }
+        Settings { version: 1, cache: true, cache_dir: app_dir().join("cache"), limit_mb: 2048, start_on_open: true, auto_update: true, navigraph_redirect: false, fenix_charts: false, community_2020: None, community_2024: None }
     }
 }
 

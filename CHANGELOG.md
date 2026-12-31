@@ -1,5 +1,19 @@
 # Changelog
 
+## FX OANS 0.0.5 (2026-12-31)
+
+- New program icon.
+- Installs into `%LOCALAPPDATA%\Programs\FXOANS` (no administrator rights). Our own map code
+  (the JavaScript in the program folder) is shipped obfuscated.
+- iniBuilds A350 V1 for MSFS 2020 added. Untested against a real install: where its cockpit is
+  laid out differently, nothing is changed.
+- A350 and A380: a button hides our map so the aircraft's own OANS, and picking a BTV exit on it,
+  is available again. Bind `L:FX_OANS_HIDE` (both NDs) or `L:FX_OANS_HIDE_CAPT` / `_FO` (one ND).
+- Gate and stand numbers appear at more ranges, for example at Frankfurt.
+- Fenix A320: the map is on automatically on the ground and can no longer be switched off; the
+  range knob still sets the zoom, and it turns off for take-off.
+- X-Plane 12 is no longer offered.
+
 ## FX OANS 0.0.4 (2026-12-31)
 
 - FX OANS updates itself from GitHub, without asking, while no simulator is running. Aircraft that

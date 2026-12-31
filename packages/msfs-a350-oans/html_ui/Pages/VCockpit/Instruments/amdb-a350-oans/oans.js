@@ -16,6 +16,10 @@ class AmdbA350Oans extends AmdbOansGauge {
     who() { return (this.full ? "A380 " : "A350 ") + this.lvar; }
 
     setting() {
+        // Hand the ND back to the aircraft's own OANS: our map hides while L:FX_OANS_HIDE
+        // (both NDs) or L:FX_OANS_HIDE_CAPT / _FO (one ND) is set, so a BTV exit can be
+        // picked on the original map. Bind one to a button (MobiFlight, FSUIPC, WINWING).
+        if (this.num("L:FX_OANS_HIDE") || this.num("L:FX_OANS_HIDE_" + this.lvar)) { return null; }
         // 0 to 6 are the ND's own ranges, 7 to 11 the five the knob calls ZOOM.
         var step = Math.round(this.num("L:INI_MAP_RANGE_" + this.lvar + "_SWITCH"));
         var mode = ["PLAN", "ARC", "NAV"][Math.round(this.num("L:INI_MAP_MODE_" + this.lvar + "_SWITCH"))];
