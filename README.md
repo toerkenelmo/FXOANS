@@ -25,7 +25,7 @@ Simulator, with its own map server. No Navigraph subscription needed.
 |---|---|---|
 | iniBuilds A350 V2 | FX OANS | ND range on ZOOM |
 | iniBuilds A380 | FX OANS | ND range on ZOOM |
-| Fenix A320 | FX OANS | ND range turned past 10 NM |
+| Fenix A320 | FX OANS | ND range turned past 10 NM, or ARPT while taxiing |
 | Headwind A330 | FlyByWire's OANS | ND range turned past 10 NM |
 | Synaptic A220 | own moving map | on the ground |
 | FlyByWire A380X | the aircraft's own, served by FX OANS | needs administrator rights |
@@ -50,7 +50,7 @@ Bridge. An update of an aircraft takes the map out; FX OANS puts it back the nex
 3. FX OANS beim Fliegen laufen lassen.
 
 Im A350 und A380 erscheint die Karte mit dem ND-Bereich auf **ZOOM**, im Fenix A320 beim Drehen
-über 10 NM hinaus. Das Setup ist nicht signiert, Windows kann deshalb warnen. Eine installierte
+über 10 NM hinaus oder am Boden mit **ARPT**. Das Setup ist nicht signiert, Windows kann deshalb warnen. Eine installierte
 AMDB Bridge wird ersetzt.
 
 ## Build

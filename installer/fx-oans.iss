@@ -42,9 +42,7 @@ OutputDir={#Root}\dist
 OutputBaseFilename=FX-OANS-Setup-{#AppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
-; A copy left running from the tray is asked to quit first (see [Code]); this is the
-; fallback that tells the user if one will not.
-AppMutex=AMDBBridge.Instance
+; No AppMutex: it stops the setup before PrepareToInstall can ask a running copy to quit.
 CloseApplications=no
 
 ShowLanguageDialog=auto
@@ -76,6 +74,8 @@ Source: "{#Root}\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [InstallDelete]
+Type: filesandordirs; Name: "{app}\msfs\amdb-a320-oans"
+Type: filesandordirs; Name: "{app}\msfs\amdb-a350-oans"
 Type: files; Name: "{app}\AMDB Bridge.exe"
 Type: files; Name: "{app}\FBI.exe"
 Type: files; Name: "{autoprograms}\FBI.lnk"

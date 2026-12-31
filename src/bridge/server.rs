@@ -622,6 +622,17 @@ fn handle(store: Arc<Store>, req: Request) {
             crate::term::info(&format!("Search {:?}: {} airports", q, results.len()));
             respond_json(req, 200, Value::Array(results).to_string());
         }
+        // A display of ours reporting in: what it says goes to the log, where a user can see it.
+        ("gauge", None) => {
+            let text = |k: &str| params.get(k).and_then(Value::as_str).unwrap_or("").chars().filter(|c| !c.is_control()).take(300).collect::<String>();
+            let line = format!("{}: {}", text("who"), text("says"));
+            if text("says").starts_with("ERROR") {
+                crate::term::error(&line);
+            } else {
+                crate::term::success(&line);
+            }
+            respond_json(req, 200, "{}".to_string());
+        }
         ("nearest", None) => {
             let num = |k: &str| params.get(k).and_then(Value::as_str).and_then(|s| s.parse::<f64>().ok());
             match (num("lat"), num("lon")) {

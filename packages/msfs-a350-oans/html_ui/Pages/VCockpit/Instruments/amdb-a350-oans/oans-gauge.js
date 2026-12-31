@@ -11,6 +11,22 @@ class AmdbOansGauge extends BaseInstrument {
         this.nd.style.width = w + "px"; this.nd.style.height = h + "px";
         this.map.resize(w, h);
         this.shown = false; this.lastDraw = 0; this.lastLook = 0; this.message = "";
+        this.tell("loaded");
+    }
+
+    /** Which display this is, for the program's log. */
+    who() { return "?"; }
+
+    /** Say something in the FX OANS log: that the display is there, what it shows, what failed.
+     *  Each thing once, so a fault in every frame is one line. */
+    tell(what) {
+        this.told = this.told || {};
+        if (this.told[what]) { return; }
+        this.told[what] = true;
+        var self = this;
+        fetch(AMDB_OANS_BASE + "gauge?who=" + encodeURIComponent(this.who()) + "&says=" + encodeURIComponent(String(what).slice(0, 300)))
+            // The program may be started later; say it again then.
+            .catch(function () { setTimeout(function () { self.told[what] = false; }, 15000); });
     }
 
     num(name, unit) { return Number(SimVar.GetSimVarValue(name, unit || "number")) || 0; }
@@ -24,11 +40,18 @@ class AmdbOansGauge extends BaseInstrument {
         var now = Date.now();
         if (now - this.lastDraw < 100) { return; }
         this.lastDraw = now;
+        try { this.show(now); } catch (e) { this.tell("ERROR " + (e && e.stack || e)); }
+        this.tell("loaded");
+    }
+
+    show(now) {
         var set = this.setting(), on = !!set;
         if (on !== this.shown) { this.shown = on; this.nd.style.display = on ? "block" : "none"; }
-        if (!on) { return; }
         var lat = this.num("PLANE LATITUDE", "degree latitude"), lon = this.num("PLANE LONGITUDE", "degree longitude");
-        if (now - this.lastLook > 10000) { this.lastLook = now; this.look(lat, lon); }
+        // Looked for with the map off as well, on the ground: it is there when it is wanted.
+        if ((on || this.num("SIM ON GROUND", "bool")) && now - this.lastLook > 10000) { this.lastLook = now; this.look(lat, lon); }
+        if (!on) { return; }
+        this.tell("map on, " + set.mode + " " + set.range + " NM");
         this.map.draw({
             lat: lat, lon: lon, hdg: this.num("PLANE HEADING DEGREES TRUE", "degree"), gs: this.num("GROUND VELOCITY", "knots"),
             tas: this.num("AIRSPEED TRUE", "knots"), windDir: this.num("AMBIENT WIND DIRECTION", "degree"), windSpeed: this.num("AMBIENT WIND VELOCITY", "knots"),
@@ -50,11 +73,11 @@ class AmdbOansGauge extends BaseInstrument {
                 var airport = new AmdbOans.Airport(icao, body);
                 self.map.setAirport(airport); self.message = "";
                 self.colours(airport, get);
-
             });
         }).catch(function (e) {
             self.message = self.map.airport ? "" : "START FX OANS";
             console.warn("[fx-oans] " + e);
+            if (!/fetch|network/i.test(String(e))) { self.tell("ERROR " + e); }
         }).then(function () { self.busy = false; });
     }
 

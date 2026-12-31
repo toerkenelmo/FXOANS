@@ -1,5 +1,13 @@
 # Changelog
 
+## FX OANS 1.0.1 (2026-12-31)
+
+- Fenix A320: the ARPT button shows the map while taxiing, at 0.5 NM. It goes again when ARPT is
+  switched off or the aircraft picks up speed for take-off.
+- The displays report to the FX OANS log when they load, when the map comes on, and what failed.
+- The setup closes a running FX OANS by itself.
+- The airport is loaded on the ground before the map is switched on.
+
 ## FX OANS 1.0.0 (2026-12-31)
 
 - First version, based on AMDB Bridge 1.2.15.

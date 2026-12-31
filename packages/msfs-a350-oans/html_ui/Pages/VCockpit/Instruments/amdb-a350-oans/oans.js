@@ -13,6 +13,8 @@ class AmdbA350Oans extends AmdbOansGauge {
         if (this.full) { this.place(0, 0, 768, 1024); } else { this.place(this.side === "L" ? 819 : 0, 0, 819, 1024); }
     }
 
+    who() { return (this.full ? "A380 " : "A350 ") + this.lvar; }
+
     setting() {
         // 0 to 6 are the ND's own ranges, 7 to 11 the five the knob calls ZOOM.
         var step = Math.round(this.num("L:INI_MAP_RANGE_" + this.lvar + "_SWITCH"));
