@@ -77,24 +77,10 @@ Needs Rust (MSVC toolchain) and [Inno Setup 6](https://jrsoftware.org/isinfo.php
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-| Folder | |
-|---|---|
-| `src/bin/fx-oans` | the program and its window |
-| `src/bridge` | the map server and what is added to the aircraft |
-| `packages/msfs-a350-oans` | the map for the A350 and A380 |
-| `packages/msfs-a320-oans` | the same map for the Fenix A320 |
-| `installer` | the setup |
-
 ## Credits and licences
 
-FX OANS is a project of its own, under the [MIT licence](LICENSE). It contains code by Vihaan2012-cmyk and
-loads airports built by [Free Airport Mapping DB](https://github.com/Vihaan2012-cmyk/Free-Airport-Mapping-DB);
+FX OANS is a project of its own, under the [MIT licence](LICENSE).
 it is not affiliated with that project.
-
-- `packages/msfs-a330-oans`, `packages/msfs-amdb-oans-toolbar` and `tools/fenix-oans` contain FlyByWire
-  Simulations' A380X OANS, under the GPL 3.0 (licence in each folder).
-- Display font: B612, The B612 Project Authors, SIL Open Font License 1.1.
-- Map data: © OpenStreetMap contributors (ODbL); X-Plane Scenery Gateway (GPL 2.0); OurAirports and FAA (public domain).
 
 Not made or supported by iniBuilds, Fenix, FlyByWire, Headwind, Synaptic, Airbus or Navigraph.
 **Not for real-world navigation.**
