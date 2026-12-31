@@ -115,6 +115,9 @@ fn to_layers(text: &str) -> Result<Value> {
         }
     }
 
+    // Where the painted line itself is mapped, a point on it needs no bar of its own.
+    let painted: HashSet<i64> = all.iter().filter(|e| is_way(e) && kind(e) == "holding_position").flat_map(|e| ids(e)).collect();
+
     let mut out: Map<String, Value> = Map::new();
     let mut add = |layer: &str, geometry: Value, props: Value| {
         let l = out.entry(layer.to_string()).or_insert_with(|| json!({"type":"FeatureCollection","features":[]}));
@@ -149,6 +152,8 @@ fn to_layers(text: &str) -> Result<Value> {
                 }
                 if is_way(e) && p.len() > 1 {
                     add("taxiwayholdingposition", line, json!({}));
+                } else if e.get("id").and_then(Value::as_i64).is_some_and(|i| painted.contains(&i)) {
+                    continue;
                 } else if let (Some(lat), Some(lon), Some((a, b))) = (e.get("lat").and_then(Value::as_f64), e.get("lon").and_then(Value::as_f64), e.get("id").and_then(Value::as_i64).and_then(|i| heading.get(&i))) {
                     let kx = 111_320.0 * lat.to_radians().cos();
                     let (dx, dy) = ((b.0 - a.0) * kx, (b.1 - a.1) * 111_133.0);
@@ -219,6 +224,8 @@ mod tests {
           {"type":"way","id":3,"nodes":[6,7],"tags":{"aeroway":"taxiway","ref":"n/ BLUE"},"geometry":[{"lat":48.1,"lon":11.1},{"lat":48.2,"lon":11.1}]},
           {"type":"way","id":4,"nodes":[9,3],"tags":{"aeroway":"parking_position","ref":"201"},"geometry":[{"lat":48.001,"lon":11.002},{"lat":48.0,"lon":11.002}]},
           {"type":"node","id":2,"lat":48.0,"lon":11.001,"tags":{"aeroway":"holding_position","holding_position:type":"runway"}},
+          {"type":"way","id":90,"nodes":[91,4,92],"tags":{"aeroway":"holding_position","holding_position:type":"runway"},"geometry":[{"lat":47.9999,"lon":11.003},{"lat":48.0,"lon":11.003},{"lat":48.0001,"lon":11.003}]},
+          {"type":"node","id":4,"lat":48.0,"lon":11.003,"tags":{"aeroway":"holding_position","holding_position:type":"runway"}},
           {"type":"node","id":3,"lat":48.0,"lon":11.002,"tags":{"aeroway":"holding_position","holding_position:type":"intermediate"}},
           {"type":"relation","id":5,"tags":{"aeroway":"terminal","name":"Terminal 3"},"members":[
             {"type":"way","role":"outer","geometry":[{"lat":1,"lon":1},{"lat":1,"lon":2},{"lat":2,"lon":2}]},
@@ -231,7 +238,7 @@ mod tests {
         assert_eq!(colours, ["W1 orange", "N blue"]);
         assert_eq!(of("parkingstandlocation")[0]["geometry"]["coordinates"], json!([11.002, 48.001]), "the end away from the taxiway");
         let holds = of("taxiwayholdingposition");
-        assert_eq!(holds.len(), 1, "the runway's only");
+        assert_eq!(holds.len(), 2, "the runway's only, and a painted line once");
         let bar = &holds[0]["geometry"]["coordinates"];
         assert!((bar[0][0].as_f64().unwrap() - 11.001).abs() < 1e-9 && (bar[0][1].as_f64().unwrap() - 48.0).abs() > 1e-4, "across the taxiway: {bar}");
         let hall = &of("verticalpolygonalstructure")[0];

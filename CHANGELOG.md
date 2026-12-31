@@ -4,6 +4,7 @@
 
 - Aprons and stands are in the same grey as the taxiways, without patches and edges, for example
   at Frankfurt Terminal 3. Narrow gaps between aprons and piers are closed.
+- Holding positions mapped both as a line and as a point are drawn once, for example at Los Angeles.
 
 ## FX OANS 0.0.2 (2026-12-31)
 
