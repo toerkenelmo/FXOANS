@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Planning</title>
+<style>
+  :root {
+    --ink:#1f2328; --dim:#6b7480; --faint:#99a1ab; --line:#d8dde3; --card:#fff; --ground:#eef1f5;
+    --accent:#1f6feb; --on:#2ea043; --route:#cc1f28; --look:#e0a83c; --net:#8f9bab;
+    --land:#e8e6dc; --sea:#dbe7f0; --coast:#b9c0b4; --warn:#b4551f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink:#e7eaef; --dim:#99a2ad; --faint:#6e7783; --line:#2c323a; --card:#181b20; --ground:#101317;
+      --net:#3b424c; --land:#232830; --sea:#0e141b; --coast:#39414c;
+    }
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--ground); color:var(--ink);
+    font:13px/1.45 -apple-system,"Segoe UI",Roboto,ui-sans-serif,sans-serif;
+    display:grid; grid-template-columns:minmax(440px,1fr) minmax(420px,1.15fr); gap:12px; padding:12px;
+    align-items:start;
+  }
+  @media (max-width:1000px){ body{ grid-template-columns:1fr; } }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:9px; margin-bottom:12px; overflow:hidden; }
+  .card > header {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 13px; border-bottom:1px solid var(--line); cursor:pointer; user-select:none;
+  }
+  .card > header h2 { margin:0; font-size:13.5px; font-weight:600; letter-spacing:-.01em; }
+  .card > header .hint { font-size:11px; color:var(--faint); font-weight:400; }
+  .card > header .chev { color:var(--faint); font-size:11px; }
+  .card > .body { padding:12px 13px 14px; }
+  .card.shut > .body { display:none; }
+  .card.shut > header .chev { transform:rotate(-90deg); }
+
+  .grid { display:grid; gap:9px 10px; }
+  .c2{grid-template-columns:repeat(2,1fr)} .c3{grid-template-columns:repeat(3,1fr)}
+  .c4{grid-template-columns:repeat(4,1fr)} .c5{grid-template-columns:repeat(5,1fr)}
+  @media (max-width:560px){ .c3,.c4,.c5{grid-template-columns:repeat(2,1fr)} }
+
+  label { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.055em; color:var(--dim); margin:0 0 3px; white-space:nowrap; }
+  input, select {
+    width:100%; padding:6px 8px; font:inherit; font-size:12.5px; color:var(--ink);
+    background:var(--ground); border:1px solid var(--line); border-radius:5px; min-width:0; height:30px;
+  }
+  select { cursor:pointer; }
+  input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  input:disabled, select:disabled { color:var(--faint); cursor:not-allowed; opacity:.85; }
+  input::placeholder { color:var(--faint); }
+
+  .sw { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; font-size:12.5px; }
+  .sw span { color:var(--ink); }
+  .sw input { appearance:none; width:36px; height:20px; padding:0; border:0; border-radius:10px; background:var(--faint); position:relative; cursor:pointer; transition:background .15s; flex:0 0 36px; }
+  .sw input:checked { background:var(--on); }
+  .sw input::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .sw input:checked::after { transform:translateX(16px); }
+  .sw input:disabled { opacity:.5; cursor:not-allowed; }
+
+  .go { width:100%; padding:11px; font:600 13.5px/1 inherit; color:#fff; background:var(--accent); border:0; border-radius:7px; cursor:pointer; }
+  .go:disabled { opacity:.55; cursor:default; }
+
+  .mapwrap { position:sticky; top:12px; }
+  canvas { display:block; width:100%; aspect-ratio:1.9; background:var(--sea); border:1px solid var(--line); border-radius:9px; }
+  .key { display:flex; flex-wrap:wrap; gap:11px; font-size:10.5px; color:var(--dim); padding:7px 3px 0; }
+  .key i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  .stat b { display:block; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .stat span { font-size:10px; text-transform:uppercase; letter-spacing:.055em; color:var(--dim); }
+
+  /* A briefing's own figures: a grid of small labelled values, as a dispatch page sets them. */
+  .facts { display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:7px; overflow:hidden; }
+  @media (max-width:820px){ .facts{ grid-template-columns:repeat(3,1fr); } }
+  .facts div { background:var(--card); padding:7px 9px; min-width:0; }
+  .facts dt { font-size:9.5px; text-transform:uppercase; letter-spacing:.055em; color:var(--dim); margin:0 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .facts dd { margin:0; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .facts dd small { font-weight:400; color:var(--dim); font-size:11px; }
+  pre.route { margin:0; padding:9px 10px; background:var(--ground); border:1px solid var(--line); border-radius:6px;
+    font:11.5px/1.7 ui-monospace,Consolas,monospace; white-space:pre-wrap; word-break:break-word; }
+  .bad { color:var(--warn); }
+  textarea {
+    width:100%; min-height:78px; padding:8px 9px; resize:vertical; color:var(--ink);
+    background:var(--ground); border:1px solid var(--line); border-radius:6px;
+    font:11.5px/1.6 ui-monospace,Consolas,monospace;
+  }
+</style>
+</head>
+<body>
+
+<div>
+  <button class="go" id="go" style="margin-bottom:12px">Generate Flight Plan</button>
+
+  <section class="card"><header><h2>Flight Info</h2><span class="chev">&#9662;</span></header><div class="body">
+    <div class="grid c3">
+      <div><label>Airline ICAO</label><input id="airline" maxlength="3" placeholder="ZZZ" spellcheck="false"></div>
+      <div><label>Flight number</label><input id="fltnum" placeholder="0000" inputmode="numeric"></div>
+      <div><label>ATC callsign</label><input id="flight" placeholder="AUTO" spellcheck="false"></div>
+    </div>
+    <div class="grid c4" style="margin-top:9px">
+      <div><label>Depart</label><input id="from" maxlength="4" value="WSSS" spellcheck="false"></div>
+      <div><label>Arrive</label><input id="to" maxlength="4" value="YBBN" spellcheck="false"></div>
+      <div><label>Alternate</label><input id="alternate" maxlength="4" placeholder="AUTO" spellcheck="false"></div>
+      <div><label>Off blocks UTC</label><input id="eobt" placeholder="HHMM" inputmode="numeric"></div>
+    </div>
+  </div></section>
+
+  <section class="card"><header><h2>Aircraft Info</h2><span class="chev">&#9662;</span></header><div class="body">
+    <div class="grid c2">
+      <div><label>Aircraft type</label><select id="aircraft"><option value="B77W">B77W</option></select></div>
+      <div><label>Variant or airframe</label><select id="airframe"><option value="">Default (type weights)</option></select></div>
+    </div>
+    <div class="grid c4" style="margin-top:9px">
+      <div><label>Climb profile</label><select id="climb" disabled><option>AUTO</option></select></div>
+      <div><label>Cruise</label><select id="cruisemode">
+        <option value="CI">Cost index</option><option value="M">Fixed Mach</option></select></div>
+      <div><label id="speedlabel" for="ci">Cost index</label><input id="ci" value="60" inputmode="numeric"></div>
+      <div><label>Descent profile</label><select id="descent" disabled><option>AUTO</option></select></div>
+    </div>
+    <div class="grid c2" style="margin-top:9px">
+      <div><label>Registration</label><input id="reg" placeholder="AUTO" spellcheck="false"></div>
+      <div><label>Engines</label><input id="engines" placeholder="AUTO" spellcheck="false" disabled></div>
+    </div>
+  </div></section>
+
+  <section class="card"><header><h2>Selections</h2><span class="chev">&#9662;</span></header><div class="body">
+    <div class="grid c3">
+      <div><label>OFP layout</label><select id="layout"><option>LIDO</option></select></div>
+      <div><label>AIRAC cycle</label><select id="airac" disabled><option>installed</option></select></div>
+      <div><label>Units</label><select id="units" disabled><option>Kilograms</option></select></div>
+    </div>
+    <div class="grid c3" style="margin-top:9px">
+      <div><label>Flight rules</label><select id="rules">
+        <option value="I">IFR</option><option value="V">VFR</option>
+        <option value="Y">IFR then VFR</option><option value="Z">VFR then IFR</option></select></div>
+      <div><label>Type of flight</label><select id="ftype">
+        <option value="S">Scheduled</option><option value="N">Non-scheduled</option>
+        <option value="G">General aviation</option><option value="M">Military</option>
+        <option value="X">Other</option></select></div>
+      <div><label>Alternates considered</label><select id="alternates">
+        <option>1</option><option>2</option><option selected>3</option><option>5</option></select></div>
+    </div>
+    <div class="grid c2" style="margin-top:9px">
+      <div><label>Taxi out (min)</label><input id="taxiout" value="20" inputmode="numeric"></div>
+      <div><label>Taxi in (min)</label><input id="taxiin" value="8" inputmode="numeric"></div>
+    </div>
+    <div class="grid c2" style="margin-top:6px">
+      <div>
+        <div class="sw"><span>Detailed navlog</span><input type="checkbox" checked disabled></div>
+        <div class="sw"><span>ETOPS planning</span><input type="checkbox" checked disabled></div>
+        <div class="sw"><span>Plan stepclimbs</span><input type="checkbox" id="stepclimbs" checked></div>
+        <div class="sw"><span>Runway analysis</span><input type="checkbox" disabled></div>
+      </div>
+      <div>
+        <div class="sw"><span>Include NOTAMs</span><input type="checkbox" checked disabled></div>
+        <div class="sw"><span>FIR NOTAMs</span><input type="checkbox" checked disabled></div>
+        <div class="sw"><span>RVSM</span><input type="checkbox" id="rvsm" checked></div>
+        <div class="sw"><span>Offline (still air)</span><input type="checkbox" id="offline" checked></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="card"><header><h2>Optional Entries</h2><span class="hint">Automatically calculated, but can be customized</span><span class="chev">&#9662;</span></header><div class="body">
+    <div class="grid c5">
+      <div><label>Block time</label><input id="blocktime" placeholder="AUTO" disabled></div>
+      <div><label>Dep runway</label><input id="deprwy" placeholder="AUTO" spellcheck="false"></div>
+      <div><label>Arr runway</label><input id="arrrwy" placeholder="AUTO" spellcheck="false"></div>
+      <div><label>Altitude</label><input id="level" placeholder="AUTO" spellcheck="false"></div>
+      <div><label>Passengers</label><input id="pax" value="300" inputmode="numeric"></div>
+    </div>
+    <div class="grid c4" style="margin-top:9px">
+      <div><label>Freight kg</label><input id="freight" placeholder="AUTO" inputmode="numeric"></div>
+      <div><label>Payload kg</label><input id="payload" value="40000" inputmode="numeric"></div>
+      <div><label>Zero fuel weight</label><input id="zfw" placeholder="AUTO" inputmode="numeric"></div>
+      <div><label>Avoid FIRs</label><input id="avoid" placeholder="none" spellcheck="false"></div>
+    </div>
+    <div class="sw" style="margin-top:10px;border-top:1px solid var(--line);padding-top:9px">
+      <span>Weights &mdash; <b id="weightmode">automatic</b>, from the airframe or the type</span>
+      <input type="checkbox" id="manualweights">
+    </div>
+    <div class="grid c5" style="margin-top:6px">
+      <div><label>OEW kg</label><input id="oew" placeholder="AUTO" disabled inputmode="numeric"></div>
+      <div><label>MZFW kg</label><input id="mzfw" placeholder="AUTO" disabled inputmode="numeric"></div>
+      <div><label>MTOW kg</label><input id="mtow" placeholder="AUTO" disabled inputmode="numeric"></div>
+      <div><label>MLW kg</label><input id="mlw" placeholder="AUTO" disabled inputmode="numeric"></div>
+      <div><label>Max fuel kg</label><input id="maxfuel" placeholder="AUTO" disabled inputmode="numeric"></div>
+    </div>
+  </div></section>
+
+  <section class="card"><header><h2>Fuel Planning</h2><span class="hint">Custom fuel policies and extra fuel</span><span class="chev">&#9662;</span></header><div class="body">
+    <div class="grid c4">
+      <div><label>Contingency %</label><input id="contpct" value="5" inputmode="numeric"></div>
+      <div><label>Contingency floor (min)</label><input id="contmin" value="5" inputmode="numeric"></div>
+      <div><label>Final reserve (min)</label><input id="reserve" value="30" inputmode="numeric"></div>
+      <div><label>Extra fuel kg</label><input id="extrafuel" value="0" inputmode="numeric"></div>
+    </div>
+    <div class="grid c2" style="margin-top:6px">
+      <div class="sw"><span>Tanker fuel where it is cheaper</span><input type="checkbox" id="tankering"></div>
+      <div class="sw"><span>Taxi fuel &amp; block fuel</span><span style="color:var(--faint);font-size:11px">from the policy</span></div>
+    </div>
+  </div></section>
+
+  <section class="card"><header><h2>Route</h2><span class="chev">&#9662;</span></header><div class="body">
+    <label>Selected route</label>
+    <textarea id="routeout" readonly placeholder="The route appears here once the plan is generated."></textarea>
+  </div></section>
+</div>
+
+<div class="mapwrap">
+  <canvas id="map"></canvas>
+  <div class="key">
+    <span><i style="background:var(--land)"></i>land</span>
+    <span><i style="background:var(--net)"></i>network</span>
+    <span><i style="background:var(--look)"></i>searched</span>
+    <span><i style="background:var(--route)"></i>route</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="s_status">idle</b><span>status</span></div>
+    <div class="stat"><b id="s_ground">&mdash;</b><span>ground nm</span></div>
+    <div class="stat"><b id="s_over">&mdash;</b><span>over direct</span></div>
+    <div class="stat"><b id="s_fuel">&mdash;</b><span>block kg</span></div>
+  </div>
+
+  <section class="card" id="c_info" style="margin-top:12px;display:none"><header><h2>Flight Info</h2><span class="chev">&#9662;</span></header><div class="body">
+    <dl class="facts" id="f_info"></dl>
+  </div></section>
+
+  <section class="card" id="c_summary" style="display:none"><header><h2>Flight Plan Summary</h2><span class="chev">&#9662;</span></header><div class="body">
+    <dl class="facts" id="f_summary"></dl>
+  </div></section>
+
+  <section class="card" id="c_load" style="display:none"><header><h2>Load Sheet</h2><span class="hint">All weights in KG</span><span class="chev">&#9662;</span></header><div class="body">
+    <dl class="facts" id="f_load"></dl>
+  </div></section>
+
+  <section class="card" id="c_fuel" style="display:none"><header><h2>Fuel</h2><span class="hint">All weights in KG</span><span class="chev">&#9662;</span></header><div class="body">
+    <dl class="facts" id="f_fuel"></dl>
+  </div></section>
+
+  <section class="card" id="c_atc" style="display:none"><header><h2>ATC Flight Plan</h2><span class="chev">&#9662;</span></header><div class="body">
+    <pre class="route" id="f_atc"></pre>
+  </div></section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('map'), ctx = cv.getContext('2d');
+let land = null, network = null, reached = [], best = null, ends = null, cursor = 0, timer = null;
+let view = { lon:0, lat:0, spanLon:360, spanLat:180 };
+
+for (const h of document.querySelectorAll('.card > header')) h.onclick = () => h.parentElement.classList.toggle('shut');
+
+function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function fit(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1;
+  cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d)); frame(); draw(); }
+addEventListener('resize', fit);
+
+// The page shows what is drawn, not the whole world: a route across a hemisphere on a globe is
+// a line you cannot read.
+function frame(){
+  const pts = [];
+  if (ends && ends.origin) pts.push(ends.origin);
+  if (ends && ends.destination) pts.push(ends.destination);
+  if (best) for (const p of best.path) pts.push(p);
+  for (const p of reached) pts.push(p);
+  if (!pts.length){ view={lon:0,lat:20,spanLon:360,spanLat:180}; return; }
+  const first = pts[0];
+  let loLat=first[0], hiLat=first[0], loLon=0, hiLon=0;
+  for (const p of pts){
+    loLat=Math.min(loLat,p[0]); hiLat=Math.max(hiLat,p[0]);
+    const d=((p[1]-first[1]+180)%360+360)%360-180;
+    loLon=Math.min(loLon,d); hiLon=Math.max(hiLon,d);
+  }
+  let spanLat=Math.max((hiLat-loLat)*1.25, 6), spanLon=Math.max((hiLon-loLon)*1.25, 6);
+  const page = cv.width/cv.height;
+  if (spanLon/spanLat < page) spanLon = spanLat*page; else spanLat = spanLon/page;
+  view = { lon:first[1]+(loLon+hiLon)/2, lat:(loLat+hiLat)/2, spanLon:Math.min(spanLon,360), spanLat:Math.min(spanLat,180) };
+}
+function P(lat,lon){
+  const d=((lon-view.lon+180)%360+360)%360-180;
+  return [(d/view.spanLon+0.5)*cv.width, (0.5-(lat-view.lat)/view.spanLat)*cv.height];
+}
+function wraps(a,b){ const f=x=>((x-view.lon+180)%360+360)%360-180; return Math.abs(f(a)-f(b))>180; }
+
+function path(ring, close){
+  ctx.beginPath(); let open=false;
+  for (let i=1;i<ring.length;i++){
+    const a=ring[i-1], b=ring[i];
+    if (wraps(a[1],b[1])){ open=false; continue; }
+    if (!open){ const p=P(a[0],a[1]); ctx.moveTo(p[0],p[1]); open=true; }
+    const q=P(b[0],b[1]); ctx.lineTo(q[0],q[1]);
+  }
+  if (close) ctx.closePath();
+}
+
+function draw(){
+  const w=cv.width,h=cv.height;
+  ctx.fillStyle=css('--sea'); ctx.fillRect(0,0,w,h);
+
+  if (land){ ctx.fillStyle=css('--land'); ctx.strokeStyle=css('--coast'); ctx.lineWidth=1;
+    for (const ring of land){ path(ring,true); ctx.fill(); ctx.stroke(); } }
+
+  ctx.strokeStyle=css('--line'); ctx.globalAlpha=.55; ctx.lineWidth=1; ctx.beginPath();
+  const step = [1,2,5,10,15,30].find(s=>view.spanLon/s<=12)||30;
+  for(let la=Math.ceil((view.lat-view.spanLat/2)/step)*step; la<=view.lat+view.spanLat/2; la+=step){
+    const a=P(la,view.lon-view.spanLon/2), b=P(la,view.lon+view.spanLon/2); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+  for(let lo=Math.ceil((view.lon-view.spanLon/2)/step)*step; lo<=view.lon+view.spanLon/2; lo+=step){
+    const a=P(view.lat-view.spanLat/2,lo), b=P(view.lat+view.spanLat/2,lo); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+  ctx.stroke(); ctx.globalAlpha=1;
+
+  if (network){ ctx.fillStyle=css('--net');
+    for(let i=0;i<network.length;i+=2){ const p=P(network[i]/100,network[i+1]/100);
+      if(p[0]>=0&&p[0]<=w&&p[1]>=0&&p[1]<=h) ctx.fillRect(p[0],p[1],1.3,1.3); } }
+
+  if (reached.length){ ctx.fillStyle=css('--look');
+    for(let i=0;i<reached.length;i++){ ctx.globalAlpha=.2+.8*(i/reached.length);
+      const p=P(reached[i][0],reached[i][1]); ctx.fillRect(p[0]-1.4,p[1]-1.4,2.8,2.8); } ctx.globalAlpha=1; }
+
+  if (best && best.path.length>1){ ctx.strokeStyle=css('--route'); ctx.lineWidth=2.6; ctx.lineJoin='round';
+    path(best.path,false); ctx.stroke(); }
+
+  if (ends){ ctx.fillStyle=css('--accent');
+    for(const p of [ends.origin,ends.destination]) if(p){ const q=P(p[0],p[1]); ctx.fillRect(q[0]-3.5,q[1]-3.5,7,7); } }
+}
+
+fetch('plan/land.bin').then(r=>r.arrayBuffer()).then(b=>{
+  const v=new DataView(b); land=[]; let at=0;
+  while(at+2<=b.byteLength){ const n=v.getUint16(at,true); at+=2; const ring=[];
+    for(let k=0;k<n&&at+4<=b.byteLength;k++){ ring.push([v.getInt16(at,true)/100, v.getInt16(at+2,true)/100]); at+=4; }
+    land.push(ring); }
+  draw();
+}).catch(()=>{});
+fetch('plan/network.bin').then(r=>r.arrayBuffer()).then(b=>{ network=new Int16Array(b); draw(); }).catch(()=>{});
+
+function stop(){ if(timer){clearInterval(timer);timer=null;} $('go').disabled=false; }
+
+async function poll(){
+  let s; try{ s=await (await fetch('plan/events?since='+cursor)).json(); }catch(e){ return; }
+  if(s.idle) return;
+  if(s.reached&&s.reached.length) reached=reached.concat(s.reached);
+  cursor=s.cursor??cursor;
+  if(s.best) best=s.best;
+  if(s.origin||s.destination) ends={origin:s.origin,destination:s.destination};
+  frame(); draw();
+  if(s.error){ $('s_status').textContent='no route'; $('s_status').className='bad'; $('routeout').value=s.error; stop(); return; }
+  if(s.done&&s.summary){ const r=s.summary;
+    $('s_status').textContent='planned'; $('s_status').className='';
+    $('s_ground').textContent=r.ground_nm.toLocaleString();
+    $('s_over').textContent=r.over_pct+'%';
+    $('s_fuel').textContent=r.block_kg.toLocaleString();
+    $('routeout').value=r.route;
+    briefing(r); stop(); }
+}
+
+let frames = [];
+
+// Every type the performance model can fly. Offering one it cannot is a choice that leads only
+// to an error, so the list is what `perf` knows rather than what the airframe table mentions.
+async function loadTypes(){
+  let list = [];
+  try { list = (await (await fetch('plan/types')).json()).types || []; } catch(e){ return; }
+  list.sort((a,b) => a.icao.localeCompare(b.icao));
+  const sel = $('aircraft'), want = sel.value || 'B77W';
+  sel.innerHTML = '';
+  for (const t of list) {
+    const o = document.createElement('option');
+    o.value = t.icao;
+    o.textContent = t.airframes ? `${t.icao} — ${t.name} (${t.airframes})` : `${t.icao} — ${t.name}`;
+    sel.appendChild(o);
+  }
+  sel.value = list.some(t => t.icao === want) ? want : (list[0] ? list[0].icao : '');
+  await loadAirframes();
+}
+
+// Weights are worked out until somebody says otherwise. Switching to manual keeps whatever was
+// filled in, so the fields start from the airframe's own figures rather than from nothing --
+// overriding one weight should not mean retyping the other four.
+function weightMode(){
+  const manual = $('manualweights').checked;
+  $('weightmode').textContent = manual ? 'manual' : 'automatic';
+  for (const id of ['oew','mzfw','mtow','mlw','maxfuel']) $(id).disabled = !manual;
+}
+
+
+// The airframes of a type, for the dropdown. A type with none keeps its own weights, which is
+// what "Default" means and why it is always the first choice.
+async function loadAirframes(){
+  const t = $('aircraft').value.trim().toUpperCase();
+  const sel = $('airframe');
+  sel.innerHTML = '<option value="">Default (type weights)</option>';
+  frames = [];
+  if (t.length < 2) { fillFromFrame(null); return; }
+  try { frames = (await (await fetch('plan/airframes?type=' + encodeURIComponent(t))).json()).airframes || []; }
+  catch(e){ return; }
+  for (const f of frames) {
+    const o = document.createElement('option');
+    o.value = f.registration; o.textContent = f.label;
+    sel.appendChild(o);
+  }
+  sel.disabled = frames.length === 0;
+  fillFromFrame(null);
+}
+
+// What an airframe fills in. Empty for "Default", so the fields show the type is being used
+// rather than showing the last airframe's numbers as though they still applied.
+function fillFromFrame(f){
+  const manual = $('manualweights').checked;
+  const set = (id, v) => { if (!manual) $(id).value = v == null ? '' : v.toLocaleString(); };
+  set('oew', f && f.oew); set('mzfw', f && f.mzfw); set('mtow', f && f.mtow);
+  set('mlw', f && f.mlw); set('maxfuel', f && f.max_fuel);
+  $('engines').value = f ? (f.engines || '') : '';
+  if (f && f.pax) $('pax').value = f.pax;
+  if (f) $('reg').value = f.registration;
+  if (f && f.climb) $('climb').innerHTML = '<option>' + f.climb + '</option>';
+  if (f && f.descent) $('descent').innerHTML = '<option>' + f.descent + '</option>';
+  zfw();
+}
+
+// Zero fuel weight is empty weight plus what is being carried, which is a sum the page can do
+// as soon as both are known rather than something to wait for a plan to report.
+function zfw(){
+  const f = frames.find(x => x.registration === $('airframe').value);
+  const payload = parseFloat(($('payload').value || '0').replace(/,/g,'')) || 0;
+  $('zfw').value = f && f.oew ? Math.round(f.oew + payload).toLocaleString() : '';
+}
+
+// A fixed Mach and a cost index are the same field wearing a different hat, because they are
+// two ways of saying the same thing: how fast to go.
+function speedMode(){
+  const mach = $('cruisemode').value === 'M';
+  $('speedlabel').textContent = mach ? 'Cruise Mach' : 'Cost index';
+  $('ci').placeholder = mach ? '.84' : '60';
+  if (mach && parseFloat($('ci').value) > 2) $('ci').value = '.84';
+  if (!mach && parseFloat($('ci').value) < 2) $('ci').value = '60';
+}
+$('cruisemode').addEventListener('change', speedMode);
+speedMode();
+
+$('aircraft').addEventListener('change', loadAirframes);
+$('manualweights').addEventListener('change', weightMode);
+weightMode();
+$('airframe').addEventListener('change', () => fillFromFrame(frames.find(x => x.registration === $('airframe').value) || null));
+$('payload').addEventListener('input', zfw);
+loadTypes();
+
+// A figure and what it is, as a briefing sets them out.
+function facts(into, rows){
+  const el = $(into);
+  el.innerHTML = '';
+  for (const [label, value, note] of rows) {
+    if (value === undefined || value === null || value === '') continue;
+    const d = document.createElement('div');
+    d.innerHTML = '<dt></dt><dd></dd>';
+    d.querySelector('dt').textContent = label;
+    d.querySelector('dd').textContent = value;
+    if (note) { const sm = document.createElement('small'); sm.textContent = ' ' + note; d.querySelector('dd').appendChild(sm); }
+    el.appendChild(d);
+  }
+  el.parentElement.parentElement.style.display = el.children.length ? '' : 'none';
+}
+const kg = v => v == null ? '' : Math.round(v).toLocaleString();
+
+function briefing(r){
+  facts('f_info', [
+    ['Flight number', r.flight || '—'], ['Callsign', r.flight || '—'],
+    ['Departure', r.origin], ['Arrival', r.destination],
+    ['Alternate', r.alternate || 'NONE'], ['Aircraft', r.aircraft_name || r.aircraft],
+    ['Departure date', r.dep_date], ['Departure time', r.dep_time + ' UTC'],
+    ['Arrival time', r.arr_time + ' UTC'], ['Air time', r.air_time],
+    ['Block time', r.block_time], ['Airframe', r.registration || r.airframe || '—'],
+  ]);
+  facts('f_summary', [
+    ['Initial altitude', Math.round(r.initial_alt).toLocaleString(), 'ft'],
+    ['Cruise profile', r.cruise_profile],
+    ['Route distance', r.ground_nm.toLocaleString(), 'nm'],
+    ['Great circle', r.direct_nm.toLocaleString(), 'nm'],
+    ['Over direct', r.over_pct + '%'],
+    ['Wind component', r.wind_component],
+    ['ISA deviation', r.isa_dev],
+    ['AIRAC cycle', r.airac || '—'],
+    ['OFP layout', 'LIDO'], ['Units', 'KG'],
+    ['ETOPS', r.etops ? r.etops + ' min' : 'No'],
+  ]);
+  facts('f_load', [
+    ['Empty weight', kg(r.oew)], ['Passengers', r.pax], ['Payload', kg(r.payload)],
+    ['Est ZFW', kg(r.zfw)], ['Est TOW', kg(r.tow)], ['Est LW', kg(r.lw)],
+    ['Max ZFW', kg(r.max_zfw)], ['Max TOW', kg(r.max_tow)], ['Max LW', kg(r.max_lw)],
+  ]);
+  facts('f_fuel', [
+    ['Enroute burn', kg(r.enroute_burn)], ['Contingency', kg(r.contingency_kg)],
+    ['Alternate', kg(r.alternate_kg)], ['Final reserve', kg(r.reserve_kg)],
+    ['Extra', kg(r.extra_kg)], ['Taxi', kg(r.taxi_kg)], ['Block fuel', kg(r.block_kg)],
+  ]);
+  $('f_atc').textContent = r.icao_plan || '';
+  $('c_atc').style.display = r.icao_plan ? '' : 'none';
+}
+
+$('go').onclick = async () => {
+  reached=[]; best=null; ends=null; cursor=0;
+  $('s_status').textContent='searching'; $('s_status').className='';
+  for(const k of ['s_ground','s_over','s_fuel']) $(k).textContent='—';
+  $('routeout').value=''; $('go').disabled=true; frame(); draw();
+  for (const c of ['c_info','c_summary','c_load','c_fuel','c_atc']) $(c).style.display='none';
+  const call = ($('flight').value.trim() || ($('airline').value.trim()+$('fltnum').value.trim())).toUpperCase();
+  const q = new URLSearchParams({
+    from:$('from').value, to:$('to').value, aircraft:$('aircraft').value,
+    alternate:$('alternate').value, level:$('level').value,
+    pax:$('pax').value, payload:$('payload').value, flight:call, reg:$('reg').value,
+    eobt:$('eobt').value, avoid:$('avoid').value, airframe:$('airframe').value,
+    deprwy:$('deprwy').value, arrrwy:$('arrrwy').value,
+    taxiout:$('taxiout').value, taxiin:$('taxiin').value,
+    contpct:$('contpct').value, contmin:$('contmin').value, reserve:$('reserve').value,
+    extrafuel:$('extrafuel').value, tankering:$('tankering').checked?'1':'0',
+    alternates:$('alternates').value, stepclimbs:$('stepclimbs').checked?'1':'0',
+    rules:$('rules').value, ftype:$('ftype').value,
+    mach:$('cruisemode').value==='M'?$('ci').value:'',
+    ci:$('cruisemode').value==='M'?'60':$('ci').value,
+    freight:$('freight').value, zfw:$('zfw').value,
+    oew:$('manualweights').checked?$('oew').value:'', mzfw:$('manualweights').checked?$('mzfw').value:'',
+    mtow:$('manualweights').checked?$('mtow').value:'', mlw:$('manualweights').checked?$('mlw').value:'',
+    maxfuel:$('manualweights').checked?$('maxfuel').value:'',
+    rvsm:$('rvsm').checked?'1':'0', offline:$('offline').checked?'1':'0',
+  });
+  try{ await fetch('plan/start?'+q); }
+  catch(e){ $('s_status').textContent='no bridge'; $('s_status').className='bad'; stop(); return; }
+  timer=setInterval(poll,250);
+};
+
+fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+# FX OANS
+
+Airport moving map (OANS) for the navigation displays of Airbus aircraft in Microsoft Flight
+Simulator, with its own map server. No Navigraph subscription needed.
+
+*Deutsche Anleitung weiter unten.*
+
+| A320 (NAV) | A380 (ARC) |
+|---|---|
+| ![FX OANS in NAV at Munich](docs/images/a320-nav-eddm.png) | ![FX OANS in ARC at Munich](docs/images/a380-arc-eddm.png) |
+
+*Rendered outside the simulator, with real airport data.*
+
+## What it does
+
+- Every taxiway named along its own line, long ones more than once
+- **Blue and orange taxi lines** in their colours, where OpenStreetMap has them (Munich, Frankfurt, ...)
+- Shows where you are: `TWY W1 BLUE`, `RWY 08L/26R`
+- Runways, holding positions, stands and terminals; ranges 5, 2, 1, 0.5 and 0.2 NM in ARC, NAV and PLAN
+- Finds the simulators of Steam and of the Xbox app by itself
+
+## Aircraft
+
+| Aircraft | Map | Shown when |
+|---|---|---|
+| iniBuilds A350 V2 | FX OANS | ND range on ZOOM |
+| iniBuilds A380 | FX OANS | ND range on ZOOM |
+| Fenix A320 | FX OANS | ND range turned past 10 NM |
+| Headwind A330 | FlyByWire's OANS | ND range turned past 10 NM |
+| Synaptic A220 | own moving map | on the ground |
+| FlyByWire A380X | the aircraft's own, served by FX OANS | needs administrator rights |
+
+**State:** tested on copies of the aircraft's files and in a browser with simulated values. The
+A350, A380 and Fenix maps are not confirmed in the simulator yet, and on the A350 the place of the
+map on the display is estimated. Picking a BTV exit, panning and clicking are not there yet.
+
+## Install
+
+1. Close Microsoft Flight Simulator and run `FX-OANS-Setup-<version>.exe`.
+2. Switch your aircraft on under **Aircraft**.
+3. Keep FX OANS running while you fly.
+
+The setup is not signed, so Windows may warn about it. It takes the place of an installed AMDB
+Bridge. An update of an aircraft takes the map out; FX OANS puts it back the next time it starts.
+
+## Installation (Deutsch)
+
+1. Microsoft Flight Simulator schließen und `FX-OANS-Setup-<Version>.exe` starten.
+2. Unter **Flugzeuge** die eigenen Flugzeuge einschalten.
+3. FX OANS beim Fliegen laufen lassen.
+
+Im A350 und A380 erscheint die Karte mit dem ND-Bereich auf **ZOOM**, im Fenix A320 beim Drehen
+über 10 NM hinaus. Das Setup ist nicht signiert, Windows kann deshalb warnen. Eine installierte
+AMDB Bridge wird ersetzt.
+
+## Build
+
+Needs Rust (MSVC toolchain) and [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+| Folder | |
+|---|---|
+| `src/bin/fx-oans` | the program and its window |
+| `src/bridge` | the map server and what is added to the aircraft |
+| `packages/msfs-a350-oans` | the map for the A350 and A380 |
+| `packages/msfs-a320-oans` | the same map for the Fenix A320 |
+| `installer` | the setup |
+
+## Credits and licences
+
+FX OANS is based on [AMDB Bridge / Free Airport Mapping DB](https://github.com/Vihaan2012-cmyk/Free-Airport-Mapping-DB)
+by Vihaan2012-cmyk, which provides the airport data and the map server, under the [MIT licence](LICENSE).
+
+- `packages/msfs-a330-oans`, `packages/msfs-amdb-oans-toolbar` and `tools/fenix-oans` contain FlyByWire
+  Simulations' A380X OANS, under the GPL 3.0 (licence in each folder).
+- Display font: B612, The B612 Project Authors, SIL Open Font License 1.1.
+- Map data: © OpenStreetMap contributors (ODbL); X-Plane Scenery Gateway (GPL 2.0); OurAirports and FAA (public domain).
+
+Not made or supported by iniBuilds, Fenix, FlyByWire, Headwind, Synaptic, Airbus or Navigraph.
+**Not for real-world navigation.**

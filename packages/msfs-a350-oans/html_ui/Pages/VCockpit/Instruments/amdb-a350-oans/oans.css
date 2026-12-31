@@ -1,0 +1,4 @@
+@font-face { font-family: "AMDB B612"; src: url("/Fonts/amdb-a350-oans/B612Mono-Regular.ttf") format("truetype"); }
+amdb-a350-oans { pointer-events: none; }
+#AmdbOansRoot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; font-family: "AMDB B612", monospace; }
+#AmdbOansMap { position: absolute; display: none; }

@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>FX OANS</title><style>
+:root{--bg:#0b0d10;--side:#0f1216;--card:#151a20;--card2:#1b2129;--line:#252d37;--ink:#e8edf2;--dim:#8a97a6;--yel:#ffd400;--grn:#3ddc84;--red:#ff5a4f;--blu:#4aa3ff;--org:#ff8c1a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:flex;user-select:none;overflow:hidden}
+aside{width:206px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px;gap:4px;flex:none}
+.logo{align-self:flex-start;background:#000;border:2px solid var(--yel);color:var(--yel);font-weight:800;font-size:25px;letter-spacing:1px;padding:1px 10px 2px;display:flex;align-items:baseline;gap:7px;border-radius:5px;margin:0 6px 3px}
+.logo small{color:#fff;font-size:15px;letter-spacing:2px}
+.sub{color:var(--dim);font-size:12px;margin:0 6px 16px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;border-left:3px solid transparent;color:var(--dim);font:inherit;padding:9px 11px;border-radius:0 7px 7px 0;cursor:pointer;text-align:left}
+nav button:hover{color:var(--ink);background:#ffffff08}nav button.on{color:var(--ink);background:var(--card2);border-left-color:var(--yel)}
+nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.foot{margin-top:auto;color:var(--dim);font-size:11px;padding:0 6px}
+main{flex:1;min-width:0;overflow:auto;padding:24px 28px}section{display:none;max-width:900px}section.on{display:block}
+main.wide{padding:0;overflow:hidden}main.wide section{max-width:none;height:100%}
+h1{font-size:21px;font-weight:650;margin-bottom:16px}h2{font-size:12px;color:var(--dim);font-weight:600;margin:24px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hero{display:flex;align-items:center;gap:18px;padding:20px 22px}.lamp{width:13px;height:13px;border-radius:50%;background:#56616e;flex:none}
+.Serving .lamp{background:var(--grn);box-shadow:0 0 0 5px #3ddc8422}.Failed .lamp{background:var(--red)}.Starting .lamp{background:var(--yel);animation:b 1s infinite alternate}@keyframes b{to{opacity:.3}}
+.hero b{font-size:18px;font-weight:650;display:block}.hero span{color:var(--dim);overflow-wrap:anywhere}.hero div{flex:1;min-width:0}
+button.act{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:7px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+button.act:hover{border-color:#465362}button.act:disabled{opacity:.45;cursor:default}button.pri{background:var(--yel);border-color:var(--yel);color:#111}button.pri:hover{border-color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.stats .card{padding:13px 16px}.stats span{color:var(--dim);font-size:12px;display:block}.stats b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-top:1px solid var(--line)}.row:first-child{border-top:0}.row>div{flex:1;min-width:0}.row b{font-weight:600}.row p{color:var(--dim);font-size:12.5px;overflow-wrap:anywhere}
+.ok{color:var(--grn)!important}.warn{color:var(--org)!important}
+.sw{appearance:none;width:40px;height:22px;border-radius:11px;background:#313b47;position:relative;cursor:pointer;flex:none;transition:background .15s}.sw:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;left:3px;top:3px;background:#c4ced9;transition:.15s}
+.sw:checked{background:var(--yel)}.sw:checked:after{left:21px;background:#111}.sw:disabled{opacity:.4;cursor:default}
+input.t{background:#0c0f13;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;width:86px;text-align:right}
+pre{user-select:text;background:#080a0c;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font:12.5px/1.6 "Cascadia Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;color:#b9c4cf}
+#recent{height:178px}#full{height:calc(100vh - 150px)}pre .e{color:var(--red)}pre .w{color:var(--org)}pre .s{color:var(--grn)}
+.bar{display:flex;gap:9px;margin:12px 0;flex-wrap:wrap}iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
+#ask{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}#ask.on{display:flex}#ask .card{max-width:470px;padding:22px;background:var(--card2)}#ask p{margin:9px 0 18px;color:#c3ccd6;white-space:pre-line}#ask .bar{justify-content:flex-end;margin:0}
+.empty{padding:60px 28px;color:var(--dim)}.empty button{margin-top:14px;display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<aside><div class="logo">FX<small>OANS</small></div><div class="sub" data-t="sub"></div><nav id="nav"></nav><div class="foot"><span id="ver"></span><br><span data-t="credit"></span></div></aside>
+<main id="main">
+<section id="home" class="on"><h1 data-t="home"></h1><div class="card hero" id="hero"><i class="lamp"></i><div><b id="phase"></b><span id="detail"></span></div><button class="act pri" id="go"></button></div>
+<div class="stats"><div class="card"><span data-t="loaded"></span><b id="s1">0</b></div><div class="card"><span data-t="disk"></span><b id="s2">–</b></div><div class="card"><span data-t="uptime"></span><b id="s3">–</b></div></div>
+<h2 data-t="recent"></h2><pre id="recent"></pre></section>
+<section id="planes"><h1 data-t="planes"></h1><div class="card" id="list"></div><h2 data-t="folders"></h2><div class="card" id="comm"></div></section>
+<section id="plan"><div class="empty" id="noplan"><span data-t="planoff"></span><button class="act pri" id="planstart" data-t="start"></button></div></section>
+<section id="opts"><h1 data-t="opts"></h1><div class="card" id="olist"></div><h2 data-t="storage"></h2><div class="card" id="store"></div></section>
+<section id="log"><h1 data-t="log"></h1><div class="bar"><button class="act" data-c="report" data-t="report"></button><button class="act" data-c="buildlist" data-t="buildlist"></button><button class="act" data-c="airports" data-t="airports"></button><button class="act" data-c="savelog" data-t="savelog"></button></div><pre id="full"></pre></section>
+</main>
+<div id="ask" role="dialog" aria-modal="true"><div class="card"><b id="askt"></b><p id="askp"></p><div class="bar"><button class="act" id="no"></button><button class="act pri" id="yes"></button></div></div></div>
+<script>
+const DE={sub:'Flughafenkarten für deinen Simulator',credit:'Basiert auf AMDB Bridge (MIT)',home:'Übersicht',planes:'Flugzeuge',plan:'Flugplanung',opts:'Einstellungen',log:'Protokoll',loaded:'Geladene Flughäfen',disk:'Speicher belegt',uptime:'Läuft seit',recent:'Letzte Aktivität',folders:'Community-Ordner',storage:'Speicher',start:'Starten',stop:'Stoppen',
+Serving:'Karten werden ausgeliefert',Stopped:'Gestoppt',Starting:'Startet …',Failed:'Start fehlgeschlagen',hintServing:'Lass FX OANS beim Fliegen laufen.',hintStopped:'Ohne FX OANS bekommen die Flugzeuge keine Karten.',planoff:'Die Flugplanung braucht den laufenden Kartenserver.',report:'Flugzeugbericht',buildlist:'Flughafenliste bauen …',airports:'Flughafen-Ordner',savelog:'Protokoll speichern',
+found:'Gefunden',chosen:'Selbst gewählt',missing:'Nicht gefunden',choose:'Wählen …',reset:'Zurücksetzen',change:'Ändern …',ok:'OK',cancel:'Abbrechen',on:'Installiert',off:'Nicht installiert',absent:'Flugzeug nicht gefunden',unfit:'Für diese Version nicht verfügbar',ready:'Bereit',rights:'Braucht Adminrechte: FX OANS schließen und neu öffnen',atstart:'Aktiv, sobald der Server läuft',nofwl:'Braucht FlyWithLua',
+a350:['iniBuilds A350','Unser OANS auf beiden NDs'],a380:['iniBuilds A380','Unser OANS auf beiden NDs'],navigraph:['FlyByWire A380X','Originalkarte des Flugzeugs. Braucht Adminrechte.'],a220:['Synaptic A220','Moving Map auf dem Display'],a320:['Fenix A320','Unser OANS auf beiden NDs'],a330:['Headwind A330','OANS auf den NDs'],xplane:['X-Plane 12','Moving Map über FlyWithLua'],
+start_on_open:['Kartenserver beim Öffnen starten',''],login:['Mit Windows starten','Öffnet sich im Infobereich'],sim:['Mit dem Microsoft Flight Simulator starten',''],cache:['Flughäfen auf der Festplatte behalten','Beim nächsten Mal sind sie sofort da'],folder:'Ordner',limit:'Grenze in MB (0 = keine)',
+navt:'FlyByWire A380X einschalten?',navp:'Dieses Flugzeug fragt direkt beim Kartenserver von Navigraph an. Solange FX OANS läuft, zeigt diese eine Adresse auf deinen PC, und ein lokales Zertifikat wird installiert.\n\nBeim Beenden wird alles zurückgestellt. Windows fragt deshalb bei jedem Start nach Adminrechten.'};
+const EN={sub:'Airport maps for your simulator',credit:'Based on AMDB Bridge (MIT)',home:'Overview',planes:'Aircraft',plan:'Flight planning',opts:'Settings',log:'Log',loaded:'Airports loaded',disk:'Disk used',uptime:'Running for',recent:'Recent activity',folders:'Community folders',storage:'Storage',start:'Start',stop:'Stop',
+Serving:'Serving maps',Stopped:'Stopped',Starting:'Starting …',Failed:'Could not start',hintServing:'Keep FX OANS running while you fly.',hintStopped:'Without FX OANS the aircraft get no maps.',planoff:'Flight planning needs the map server running.',report:'Aircraft report',buildlist:'Build an airport list …',airports:'Airports folder',savelog:'Save log',
+found:'Found',chosen:'Chosen',missing:'Not found',choose:'Choose …',reset:'Reset',change:'Change …',ok:'OK',cancel:'Cancel',on:'Installed',off:'Not installed',absent:'Aircraft not found',unfit:'Not available for this version',ready:'Ready',rights:'Needs administrator rights: close FX OANS and open it again',atstart:'Active once the server runs',nofwl:'Needs FlyWithLua',
+a350:['iniBuilds A350','Our OANS on both NDs'],a380:['iniBuilds A380','Our OANS on both NDs'],navigraph:['FlyByWire A380X','The aircraft\'s original map. Needs administrator rights.'],a220:['Synaptic A220','Moving map on the display'],a320:['Fenix A320','Our OANS on both NDs'],a330:['Headwind A330','OANS on the NDs'],xplane:['X-Plane 12','Moving map through FlyWithLua'],
+start_on_open:['Start the map server on opening',''],login:['Start with Windows','Opens in the notification area'],sim:['Start with Microsoft Flight Simulator',''],cache:['Keep airports on disk','Next time they are there at once'],folder:'Folder',limit:'Limit in MB (0 = none)',
+navt:'Turn on the FlyByWire A380X?',navp:'This aircraft asks Navigraph\'s map server directly. While FX OANS runs, that one address points at your PC, and a local certificate is installed.\n\nIt is all put back on exit, so Windows asks for administrator rights at every start.'};
+const T=/^de/i.test(navigator.language)?DE:EN,$=i=>document.getElementById(i),post=(c,v)=>window.ipc&&window.ipc.postMessage(JSON.stringify({c,...v}));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+document.documentElement.lang=T===DE?'de':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);document.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>post(e.dataset.c));
+const ICON={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',planes:'<path d="M12 3v18M3 14l9-5 9 5M8 21l4-3 4 3"/>',plan:'<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h6a4 4 0 000-8h-2a4 4 0 010-6h6"/>',opts:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',log:'<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/>'};
+let S={phase:'Stopped'},page='home';
+for(const p of Object.keys(ICON)){const b=el('button');b.innerHTML='<svg viewBox="0 0 24 24">'+ICON[p]+'</svg>';b.append(T[p]);b.dataset.p=p;b.onclick=()=>go(p);$('nav').append(b)}
+function go(p){page=p;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===p));document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.p===p);b.toggleAttribute('aria-current',b.dataset.p===p)});$('main').classList.toggle('wide',p==='plan');plan();const f=$('full');f.scrollTop=f.scrollHeight}
+function plan(){const up=S.phase==='Serving',f=document.querySelector('iframe');$('noplan').style.display=up?'none':'';if(!up&&f)f.remove();if(up&&!f&&page==='plan'){const i=el('iframe');i.src='http://127.0.0.1:'+S.port+'/plan';i.title=T.plan;$('plan').append(i)}}
+const toggle=()=>post('serve');$('go').onclick=$('planstart').onclick=toggle;
+function row(title,sub,cls,ctl){const r=el('div','row'),d=el('div');d.append(el('b','',title));if(sub)d.append(el('p',cls,sub));r.append(d,...ctl);return r}
+function sw(on,dis,label,f){const i=el('input','sw');i.type='checkbox';i.checked=on;i.disabled=dis;i.setAttribute('role','switch');i.setAttribute('aria-label',label);i.onchange=()=>f(i.checked,i);return i}
+function btn(x,f){const b=el('button','act',x);b.onclick=f;return b}
+function ask(t,p,yes,no){$('askt').textContent=t;$('askp').textContent=p;$('yes').textContent=T.ok;$('no').textContent=T.cancel;$('no').style.display=no===undefined?'none':'';const end=f=>()=>{$('ask').classList.remove('on');f&&f()};$('yes').onclick=end(yes);$('no').onclick=end(no);$('ask').classList.add('on');$('yes').focus()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ask').classList.contains('on'))($('no').style.display?$('yes'):$('no')).click()});
+const size=b=>b==null?'–':b<1e6?Math.round(b/1e3)+' kB':b<1e9?(b/1e6).toFixed(0)+' MB':(b/1e9).toFixed(1)+' GB',time=s=>s==null?'–':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min';
+const drawn={};function once(k,v,f){const j=JSON.stringify(v);if(drawn[k]!==j){drawn[k]=j;f()}}
+window.app={state(s){S=s;$('hero').className='card hero '+s.phase;$('phase').textContent=T[s.phase];$('detail').textContent=s.phase==='Failed'?s.error:s.phase==='Serving'?T.hintServing:s.phase==='Stopped'?T.hintStopped:'';const g=$('go');g.textContent=s.phase==='Serving'?T.stop:T.start;g.className='act'+(s.phase==='Serving'?'':' pri');g.disabled=s.phase==='Starting';
+$('s1').textContent=s.loaded;$('s2').textContent=size(s.bytes);$('s3').textContent=time(s.uptime);$('ver').textContent='FX OANS '+s.version;plan();
+once('planes',[s.planes,s.busy],()=>{$('list').replaceChildren(...(s.planes||[]).map(a=>{const[t,d]=T[a.id];return row(t,a.state==='off'?d:(a.where?a.where+': ':'')+T[a.state]+(a.version?' ('+a.version+')':''),{on:'ok',ready:'ok',rights:'warn',unfit:'warn',nofwl:'warn'}[a.state],[sw(a.on,!a.can||s.busy,t,(on,i)=>{if(a.id==='navigraph'&&on)ask(T.navt,T.navp,()=>post('plane',{id:a.id,on}),()=>{i.checked=false});else post('plane',{id:a.id,on})})])}))});
+once('comm',s.folders,()=>$('comm').replaceChildren(...(s.folders||[]).map(f=>row(f.name,f.path?(f.chosen?T.chosen:T.found)+': '+f.path:T.missing,'',[...(f.chosen?[btn(T.reset,()=>post('community',{i:f.i,reset:true}))]:[]),btn(T.choose,()=>post('community',{i:f.i}))]))));
+once('opts',s.opts,()=>{if(!s.opts)return;$('olist').replaceChildren(...['start_on_open','login','sim'].map(o=>row(T[o][0],T[o][1],'',[sw(s.opts[o],false,T[o][0],on=>post('opt',{id:o,on}))])));const l=el('input','t');l.value=s.opts.limit;l.inputMode='numeric';l.setAttribute('aria-label',T.limit);l.disabled=!s.opts.cache;l.onchange=()=>post('limit',{mb:parseInt(l.value.replace(/\D/g,''))||0});$('store').replaceChildren(row(T.cache[0],T.cache[1],'',[sw(s.opts.cache,false,T.cache[0],on=>post('opt',{id:'cache',on}))]),row(T.folder,s.opts.folder,'',[btn(T.change,()=>post('folder'))]),row(T.limit,'','',[l]))})},
+log(lines){for(const id of['recent','full']){const p=$(id),end=p.scrollHeight-p.scrollTop-p.clientHeight<30;for(const x of lines){const m=x[10];p.append(el('div',m==='✗'?'e':m==='!'?'w':m==='✓'?'s':'',x))}while(p.childElementCount>(id==='full'?500:40))p.firstChild.remove();if(end)p.scrollTop=p.scrollHeight}},
+say(t){ask('FX OANS',t)},page:go};
+go('home');post('ready');
+</script></body></html>
