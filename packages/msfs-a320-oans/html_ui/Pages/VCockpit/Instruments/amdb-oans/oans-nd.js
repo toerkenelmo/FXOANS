@@ -2,8 +2,9 @@
 // program and keep their place in one variable per side, as the H: events below do:
 //   L:AMDB_OANS_ZOOM (captain), L:AMDB_OANS_ZOOM_FO: 0 = off, 1 to 5 = 5, 2, 1, 0.5, 0.2 NM.
 //   H:AMDB_OANS_TOGGLE, _RANGE_DEC, _RANGE_INC; H:AMDB_OANS_FO_... for the first officer.
-// On the ground the map is on by itself (0.5 NM) and cannot be switched off; the knob only
-// changes the range. It turns off once the aircraft leaves the ground for take-off.
+// The map is shown only when the crew selects a ZOOM position on the knob, on the ground or in
+// the air, exactly like the real airport map and like the A350/A380; setting the knob back to
+// off hides it again.
 class AmdbFenixOans extends AmdbOansGauge {
     get templateID() { return "AmdbOansNd"; }
     get isInteractive() { return true; }
@@ -15,30 +16,10 @@ class AmdbFenixOans extends AmdbOansGauge {
         this.modeVar = "L:S_FCU_EFIS" + (fo ? 2 : 1) + "_ND_MODE";
         this.events = fo ? "AMDB_OANS_FO_" : "AMDB_OANS_";
         this.fo = fo;
-        this.taxi = false; this.byAuto = false;
         this.place(0, 0, 768, 768);
     }
 
     who() { return "Fenix " + (this.fo ? "F/O" : "CAPT"); }
-
-    /** On the ground (and below taxi speed) the map is on by itself and cannot be switched off:
-     *  a knob set to off is turned back on at 0.5 NM, the range is otherwise the knob's. Leaving
-     *  the ground for take-off turns off a map that was only on because of this. */
-    autoGround(zoom) {
-        var gs = this.num("GROUND VELOCITY", "knots");
-        var ground = !!this.num("SIM ON GROUND", "bool") && gs < (this.taxi ? 60 : 30);
-        if (ground) {
-            this.taxi = true;
-            this.byAuto = true;
-            if (zoom === 0) { zoom = 4; SimVar.SetSimVarValue(this.zoomVar, "number", 4); }
-            return zoom;
-        }
-        if (this.taxi) {
-            this.taxi = false;
-            if (this.byAuto) { this.byAuto = false; SimVar.SetSimVarValue(this.zoomVar, "number", 0); return 0; }
-        }
-        return zoom;
-    }
 
     onInteractionEvent(args) {
         super.onInteractionEvent(args);
@@ -55,7 +36,7 @@ class AmdbFenixOans extends AmdbOansGauge {
             this.map.resize(768, 768, k);
             this.nd.style.width = this.nd.style.height = 768 * k + "px";
         }
-        var zoom = this.autoGround(Math.round(this.num(this.zoomVar)));
+        var zoom = Math.round(this.num(this.zoomVar));
         var mode = { 2: "NAV", 3: "ARC", 4: "PLAN" }[Math.round(this.num(this.modeVar))];
         return zoom > 0 && mode ? { mode: mode, range: [5, 2, 1, 0.5, 0.2][Math.min(zoom, 5) - 1] } : null;
     }

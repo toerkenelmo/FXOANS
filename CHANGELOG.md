@@ -1,5 +1,11 @@
 # Changelog
 
+## FX OANS 0.0.7 (2027-01-01)
+
+- Fenix A320: the airport map follows the range knob only. It appears when you select a ZOOM
+  position and hides when you turn the knob back to off, on the ground or in the air, like the
+  real airport map and like the A350/A380. It is no longer forced on while on the ground.
+
 ## FX OANS 0.0.6 (2027-01-01)
 
 - Fixes a crash (Windows exception 0xc0000409) that could close the program, for example after

@@ -4,8 +4,8 @@
 1 RT_MANIFEST "fx-oans.manifest"
 
 1 VERSIONINFO
-FILEVERSION 0,0,6,0
-PRODUCTVERSION 0,0,6,0
+FILEVERSION 0,0,7,0
+PRODUCTVERSION 0,0,7,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -15,12 +15,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "FX OANS"
       VALUE "FileDescription", "FX OANS - airport maps for flight simulators"
-      VALUE "FileVersion", "0.0.6"
+      VALUE "FileVersion", "0.0.7"
       VALUE "InternalName", "fx-oans"
       VALUE "LegalCopyright", "MIT licence, see LICENSE.txt"
       VALUE "OriginalFilename", "FX OANS.exe"
       VALUE "ProductName", "FX OANS"
-      VALUE "ProductVersion", "0.0.6"
+      VALUE "ProductVersion", "0.0.7"
     END
   END
   BLOCK "VarFileInfo"

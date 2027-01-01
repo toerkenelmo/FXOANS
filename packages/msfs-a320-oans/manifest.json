@@ -4,8 +4,8 @@
   "title": "FX OANS for the Fenix A320",
   "manufacturer": "",
   "creator": "FX OANS",
-  "package_version": "0.0.6",
+  "package_version": "0.0.7",
   "minimum_game_version": "1.0.0",
   "export_type": "Community",
-  "release_notes": { "neutral": { "LastUpdate": "Stability fix in the FX OANS app", "OlderHistory": "" } }
+  "release_notes": { "neutral": { "LastUpdate": "Fenix map follows the ZOOM knob only", "OlderHistory": "" } }
 }
