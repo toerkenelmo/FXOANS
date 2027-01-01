@@ -16,14 +16,16 @@ class AmdbA350Oans extends AmdbOansGauge {
     who() { return (this.full ? "A380 " : "A350 ") + this.lvar; }
 
     setting() {
-        // Hand the ND back to the aircraft's own OANS: our map hides while L:FX_OANS_HIDE
-        // (both NDs) or L:FX_OANS_HIDE_CAPT / _FO (one ND) is set, so a BTV exit can be
-        // picked on the original map. Bind one to a button (MobiFlight, FSUIPC, WINWING).
+        // Our map hides while L:FX_OANS_HIDE (both NDs) or L:FX_OANS_HIDE_CAPT / _FO (one ND)
+        // is set, so a BTV exit can be picked on the aircraft's own map. Bind one to a button
+        // (MobiFlight, FSUIPC, WINWING).
         if (this.num("L:FX_OANS_HIDE") || this.num("L:FX_OANS_HIDE_" + this.lvar)) { return null; }
-        // 0 to 6 are the ND's own ranges, 7 to 11 the five the knob calls ZOOM.
-        var step = Math.round(this.num("L:INI_MAP_RANGE_" + this.lvar + "_SWITCH"));
-        var mode = ["PLAN", "ARC", "NAV"][Math.round(this.num("L:INI_MAP_MODE_" + this.lvar + "_SWITCH"))];
-        return step >= 7 && mode && this.powered() ? { mode: mode, range: [5, 2, 1, 0.5, 0.2][Math.min(step, 11) - 7] } : null;
+        // This aircraft shows its own OANS -- the one that wants a Navigraph subscription the FX
+        // OANS map does not need -- in PLAN, so our map takes its place there. The ND mode knob
+        // reads 0..4 (LS, VOR, NAV, ARC, PLAN); PLAN is 4. The range knob, 0..5, picks the zoom.
+        if (Math.round(this.num("L:INI_MAP_MODE_" + this.lvar + "_SWITCH")) !== 4) { return null; }
+        var r = Math.round(this.num("L:INI_MAP_RANGE_" + this.lvar + "_SWITCH"));
+        return { mode: "PLAN", range: [0.5, 1, 2, 5, 10, 20][Math.min(Math.max(r, 0), 5)] || 0.5 };
     }
 
     /** The A380's cockpit does not go by EFIS_x_AVAIL as the A350's does; its essential bus will do. */

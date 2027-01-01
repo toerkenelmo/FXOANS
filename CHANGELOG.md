@@ -1,5 +1,13 @@
 # Changelog
 
+## FX OANS 0.0.10 (2027-01-02)
+
+- A350 and A380: the airport map now appears in PLAN mode and takes the place of the aircraft's
+  own OANS there — the one that asks for a Navigraph subscription. Earlier versions tied the map
+  to ND range "ZOOM" detents that this aircraft's ND does not have, so the map never appeared and
+  the aircraft's "ARPT NAV NOT AVAIL (NAVIGRAPH)" page showed instead. Select PLAN on the ND; the
+  range knob sets the zoom.
+
 ## FX OANS 0.0.9 (2027-01-01)
 
 - A350 and A380: the airport map now covers the aircraft's own ND completely, so the aircraft's

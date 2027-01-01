@@ -4,8 +4,8 @@
   "title": "FX OANS for the iniBuilds A350 and A380",
   "manufacturer": "",
   "creator": "FX OANS",
-  "package_version": "0.0.9",
+  "package_version": "0.0.10",
   "minimum_game_version": "1.0.0",
   "export_type": "Community",
-  "release_notes": { "neutral": { "LastUpdate": "The map covers the A350/A380 ND fully, so its own OANS Navigraph prompt no longer shows through; speeds and wind are drawn on the map.", "OlderHistory": "" } }
+  "release_notes": { "neutral": { "LastUpdate": "The airport map now appears in PLAN and takes the place of the aircraft's own OANS (the one that needs Navigraph). Select PLAN; the range knob sets the zoom.", "OlderHistory": "" } }
 }
