@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 const NAME: &str = "FX OANS";
 /// FX OANS's own version; the bridge inside it keeps the version its airports are marked with.
-const APP_VERSION: &str = "0.0.7";
+const APP_VERSION: &str = "0.0.8";
 
 /// A list of airports is being built: one at a time.
 static LIST_BUILDING: AtomicBool = AtomicBool::new(false);
@@ -850,7 +850,13 @@ impl App {
         if let Some(setup) = self.shared.update.lock().unwrap().take() {
             let serving = matches!(self.state.borrow().phase, Phase::Serving | Phase::Starting);
             match setup.start(self.ui.window.visible(), serving) {
-                Ok(()) => amdbgen::term::info(&format!("Updating to FX OANS {}", setup.version)),
+                Ok(()) => {
+                    amdbgen::term::info(&format!("Updating to FX OANS {}", setup.version));
+                    // Let go of this running .exe at once so the setup can replace it and open the
+                    // new version. Leaving it to the setup to ask this copy to quit is not always
+                    // enough: a slow shutdown keeps the file locked and the update rolls back.
+                    std::process::exit(0);
+                }
                 Err(e) => amdbgen::term::warn(&format!("Update to {}: {e:#}", setup.version)),
             }
         }

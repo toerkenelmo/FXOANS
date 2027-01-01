@@ -1,5 +1,11 @@
 # Changelog
 
+## FX OANS 0.0.8 (2027-01-01)
+
+- The self-update installs reliably. FX OANS now steps aside the moment the new setup starts, so
+  the running file is no longer locked; before this an update could roll back with a "file in use"
+  error and leave the old version in place.
+
 ## FX OANS 0.0.7 (2027-01-01)
 
 - Fenix A320: the airport map follows the range knob only. It appears when you select a ZOOM
