@@ -1,5 +1,13 @@
 # Changelog
 
+## FX OANS 0.0.9 (2027-01-01)
+
+- A350 and A380: the airport map now covers the aircraft's own ND completely, so the aircraft's
+  own OANS — which asks for a Navigraph subscription the FX OANS map does not need — no longer
+  shows through. Groundspeed, TAS and wind are drawn on the map instead of left to the ND beneath.
+- The self-update no longer briefly relaunches the program to close it: the installer signals the
+  running copy to quit directly, so it never locks the file it is about to replace.
+
 ## FX OANS 0.0.8 (2027-01-01)
 
 - The self-update installs reliably. FX OANS now steps aside the moment the new setup starts, so

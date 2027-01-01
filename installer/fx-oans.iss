@@ -145,26 +145,52 @@ begin
   end;
 end;
 
-{ Ask a copy running in the notification area to quit, so files can be replaced. }
-procedure QuitRunningCopy(Exe: String);
+{ Signal the quit event a running copy listens on, then wait for it to let go of its
+  single-instance mutex -- and so of the .exe -- before files are replaced. The copy is not
+  started again to ask it: launching the .exe would itself lock the file the update must
+  replace, which is what once made the update roll back with "file in use". The event and
+  mutex carry a descriptor that lets this installer, running as the user, signal a copy that
+  elevated itself for the Navigraph redirect. }
+function OpenEventW(DesiredAccess: LongWord; InheritHandle: Boolean; Name: string): THandle;
+  external 'OpenEventW@kernel32.dll stdcall';
+function OpenMutexW(DesiredAccess: LongWord; InheritHandle: Boolean; Name: string): THandle;
+  external 'OpenMutexW@kernel32.dll stdcall';
+function SetEventApi(hEvent: THandle): Boolean;
+  external 'SetEvent@kernel32.dll stdcall';
+function CloseHandleApi(hObject: THandle): Boolean;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+procedure QuitRunningCopy();
 var
-  Code: Integer;
+  Event, Mutex: THandle;
+  I: Integer;
 begin
-  if FileExists(Exe) then
-    Exec(Exe, '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Event := OpenEventW($0002, False, 'AMDBBridge.Quit');  { EVENT_MODIFY_STATE }
+  if Event <> 0 then
+  begin
+    SetEventApi(Event);
+    CloseHandleApi(Event);
+  end;
+  { Up to ~20 s for the copy to close and drop the mutex; gone already means nothing to wait for. }
+  for I := 1 to 100 do
+  begin
+    Mutex := OpenMutexW($00100000, False, 'AMDBBridge.Instance');  { SYNCHRONIZE }
+    if Mutex = 0 then
+      Exit;
+    CloseHandleApi(Mutex);
+    Sleep(200);
+  end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  QuitRunningCopy(ExpandConstant('{app}\AMDB Bridge.exe'));
-  QuitRunningCopy(ExpandConstant('{app}\FBI.exe'));
-  QuitRunningCopy(ExpandConstant('{app}\{#AppExe}'));
+  QuitRunningCopy();
   Result := '';
 end;
 
 function InitializeUninstall(): Boolean;
 begin
-  QuitRunningCopy(ExpandConstant('{app}\{#AppExe}'));
+  QuitRunningCopy();
   Result := True;
 end;
 

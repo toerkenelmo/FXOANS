@@ -54,7 +54,9 @@ class AmdbOansGauge extends BaseInstrument {
         this.tell("map on, " + set.mode + " " + set.range + " NM");
         this.map.draw({
             lat: lat, lon: lon, hdg: this.num("PLANE HEADING DEGREES TRUE", "degree"),
-            mode: set.mode, range: set.range, message: this.message
+            mode: set.mode, range: set.range, message: this.message,
+            gs: this.num("GROUND VELOCITY", "knots"), tas: this.num("AIRSPEED TRUE", "knots"),
+            windDir: this.num("AMBIENT WIND DIRECTION", "degrees"), windSpd: this.num("AMBIENT WIND VELOCITY", "knots")
         });
     }
 

@@ -13,10 +13,8 @@
         line: "#c9b400", standLine: "#a3930f", exit: "#c9b400", hold: "#ff2a1a", building: "#2b5f73",
         terminal: "#3d8ba6", closed: "#8a3a2f", twyText: "#ffff00", rwyText: "#ffffff", standText: "#c8ccd0",
         bldText: "#00ffff", own: "#ff94ff", ink: "#ffffff", cyan: "#00ffff",
-        amber: "#ff9a00", lineOrange: "#ff8c1a", lineBlue: "#4aa3ff"
+        amber: "#ff9a00", lineOrange: "#ff8c1a", lineBlue: "#4aa3ff", green: "#11e00f"
     };
-    // The corner the aircraft shows GS, TAS and wind in: part of the width, and pixels down.
-    var WINDOW = [0.34, 112];
     var LAYERS = ["aerodromereferencepoint", "water", "serviceroad", "taxiwayshoulder", "runwayshoulder", "apronelement", "parkingstandarea",
         "deicingarea", "taxiwayelement", "blastpad", "stopway", "runwaydisplacedarea", "runwayelement", "runwaymarking", "paintedcenterline",
         "standguidanceline", "taxiwayguidanceline", "runwayexitline", "taxiwayholdingposition", "constructionarea",
@@ -347,8 +345,37 @@
         }
         if (a) { this._own(screen(own), plan ? s.hdg * Math.PI / 180 : 0); }
         this._bars(s, a, a ? a.under(own) : null);
-        // Left open for the aircraft's own speeds and wind, which its display draws underneath.
-        c.clearRect(0, 0, w * WINDOW[0], WINDOW[1]);
+        // The map covers the aircraft's ND whole, so none of its own OANS -- which here asks
+        // for a Navigraph subscription the FX OANS map does not need -- can show through. The
+        // speeds and wind the ND would show top left are drawn by us instead.
+        this._nav(s);
+    };
+    /** The aircraft's own speeds and wind, top left, the way the ND shows them. */
+    OansMap.prototype._nav = function (s) {
+        var c = this.ctx;
+        c.textBaseline = "alphabetic"; c.textAlign = "left";
+        var pair = function (label, value, x, y) {
+            c.font = "14px " + FONT; c.fillStyle = C.green; c.fillText(label, x, y);
+            var lw = c.measureText(label + " ").width;
+            c.font = "22px " + FONT; c.fillText(value, x + lw, y);
+            return x + lw + c.measureText(value).width;
+        };
+        var gs = Math.max(0, Math.round(s.gs || 0)), tas = Math.round(s.tas || 0);
+        var end = pair("GS", String(gs), 12, 30);
+        pair("TAS", tas >= 1 ? String(tas) : "---", end + 16, 30);
+        var spd = Math.round(s.windSpd || 0);
+        if (spd >= 1) {
+            var d = Math.round(s.windDir || 0) % 360; if (d <= 0) { d += 360; }
+            c.font = "18px " + FONT; c.fillStyle = C.green;
+            c.fillText(("00" + d).slice(-3) + "\u00b0/" + spd, 34, 58);
+            // The arrow points the way the wind blows (downwind), turned with the map: heading
+            // up, north up in PLAN. Tip up at rest, so a is the bearing it is turned to.
+            var a = (d + 180 - (s.mode === "PLAN" ? 0 : (s.hdg || 0))) * Math.PI / 180;
+            c.save(); c.translate(20, 52); c.rotate(a);
+            c.strokeStyle = C.green; c.lineWidth = 2; c.lineJoin = "round"; c.beginPath();
+            c.moveTo(0, 10); c.lineTo(0, -10); c.moveTo(-4, -4); c.lineTo(0, -10); c.lineTo(4, -4); c.stroke();
+            c.restore();
+        }
     };
     OansMap.prototype._labels = function (screen) {
         var c = this.ctx, w = this.w, h = this.h;
