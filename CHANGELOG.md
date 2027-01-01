@@ -1,5 +1,11 @@
 # Changelog
 
+## FX OANS 0.0.6 (2027-01-01)
+
+- Fixes a crash (Windows exception 0xc0000409) that could close the program, for example after
+  tabbing away from it: errors in the window and map-view callbacks are now caught and written to
+  `bridge.log` instead of taking the whole program down.
+
 ## FX OANS 0.0.5 (2026-12-31)
 
 - New program icon.

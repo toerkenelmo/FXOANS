@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 const NAME: &str = "FX OANS";
 /// FX OANS's own version; the bridge inside it keeps the version its airports are marked with.
-const APP_VERSION: &str = "0.0.5";
+const APP_VERSION: &str = "0.0.6";
 
 /// A list of airports is being built: one at a time.
 static LIST_BUILDING: AtomicBool = AtomicBool::new(false);
@@ -80,6 +80,28 @@ fn install_sink(shared: &Arc<Shared>, fresh: bool) {
         sh.wake();
     }));
     amdbgen::term::init(false);
+}
+
+/// Write every panic to `bridge.log` before it unwinds. Window and web-view callbacks cannot
+/// carry a panic across their C boundary, so one used to abort the whole program with no trace
+/// (Windows showed only exception 0xc0000409). This records where it happened; `catch_unwind`
+/// around those callbacks then keeps the program alive. Writes straight to the file, bypassing
+/// the shared mutexes, so a poisoned lock cannot turn into a second panic here.
+fn install_panic_logging() {
+    std::panic::set_hook(Box::new(|info| {
+        let msg = info
+            .payload()
+            .downcast_ref::<&str>()
+            .map(|s| (*s).to_string())
+            .or_else(|| info.payload().downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "panic".to_string());
+        let loc = info.location().map_or_else(String::new, |l| format!(" ({}:{})", l.file(), l.line()));
+        let now = chrono::Local::now();
+        let line = format!("{}  ✗ internal error caught: {msg}{loc}\n", now.format("%Y-%m-%d %H:%M:%S"));
+        if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(log_path()) {
+            let _ = f.write_all(line.as_bytes());
+        }
+    }));
 }
 
 // --------------------------------------------------------------------------------------
@@ -282,6 +304,7 @@ pub fn main() -> i32 {
         || has("--setup-navigraph")
         || has("--setup-fenix-charts");
     install_sink(&shared, !headless);
+    install_panic_logging();
 
     if has("--quit") {
         return quit_running();
@@ -602,7 +625,9 @@ impl App {
         let weak = Rc::downgrade(&app);
         *app.handler.borrow_mut() = Some(nwg::full_bind_event_handler(&app.ui.window.handle, move |evt, data, h| {
             if let Some(app) = weak.upgrade() {
-                app.on_event(evt, &data, h);
+                // A panic here must not cross nwg's C callback boundary: that aborts the whole
+                // program. Catch it (the panic hook has already logged where) and carry on.
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || app.on_event(evt, &data, h)));
             }
         }));
         app.ui.window.set_visible(show);
@@ -629,9 +654,13 @@ impl App {
             .with_background_color((11, 13, 16, 255))
             .with_theme(wry::Theme::Dark)
             .with_ipc_handler(move |req| {
-                // Handled from the message loop, not from inside the view's own call.
-                shared.commands.lock().unwrap().push(req.body().clone());
-                shared.wake();
+                // Handled from the message loop, not from inside the view's own call. A panic
+                // here must not cross the web view's C callback boundary (that aborts the whole
+                // program), so it is caught; the panic hook has already logged where.
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    shared.commands.lock().unwrap().push(req.body().clone());
+                    shared.wake();
+                }));
             })
             .build_as_child(&Parent(hwnd))?)
     }
@@ -710,7 +739,9 @@ impl App {
         w.set_visible(true);
         w.restore();
         w.set_focus();
-        unsafe { winapi::um::winuser::SetForegroundWindow(w.handle.hwnd().unwrap()) };
+        if let Some(hwnd) = w.handle.hwnd() {
+            unsafe { winapi::um::winuser::SetForegroundWindow(hwnd) };
+        }
         self.fit_page();
     }
 
