@@ -1,5 +1,13 @@
 # Changelog
 
+## FX OANS 0.0.11 (2027-01-02)
+
+- Fixes an error when the program closes while serving a map. Shutting down held an internal
+  lock across stopping the map server and could let a timer or notice fire into the closing
+  window — logged as "RefCell already borrowed" / "Parent of handler … unbound" — so the program
+  did not close cleanly. It now removes its event handler first and releases the lock before
+  stopping the server.
+
 ## FX OANS 0.0.10 (2027-01-02)
 
 - A350 and A380: the airport map now appears in PLAN mode and takes the place of the aircraft's

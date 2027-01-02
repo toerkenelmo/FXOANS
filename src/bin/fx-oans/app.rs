@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 const NAME: &str = "FX OANS";
 /// FX OANS's own version; the bridge inside it keeps the version its airports are marked with.
-const APP_VERSION: &str = "0.0.10";
+const APP_VERSION: &str = "0.0.11";
 
 /// A list of airports is being built: one at a time.
 static LIST_BUILDING: AtomicBool = AtomicBool::new(false);
@@ -718,18 +718,25 @@ impl App {
     }
 
     fn shutdown(&self) {
-        if let Some(r) = self.state.borrow_mut().running.take() {
+        // Remove the tray icon and stop the map server, then leave the process at once. Tearing
+        // the window and web view down by hand instead dispatches events into the closing window
+        // -- nwg logged "RefCell already borrowed" (a re-entrant state borrow) and "Parent of
+        // handler ... unbound" -- and a graceful WebView2 shutdown can even hang. Exiting drops
+        // it all in one go; the OS releases the window, the web view and the single-instance
+        // handles. This is the same clean exit the self-update already relies on.
+        self.ui.tray.set_visibility(false);
+        let running = self.state.borrow_mut().running.take();
+        if let Some(r) = running {
             r.stop();
         }
-        self.ui.tray.set_visibility(false);
-        if let Some(h) = self.handler.borrow_mut().take() {
-            nwg::unbind_event_handler(&h);
-        }
-        self.state.borrow_mut().page = None;
+        std::process::exit(0);
     }
 
     fn exit(&self) {
         self.state.borrow_mut().exiting = true;
+        // Stop the 400 ms tick before anything is torn down: a tick firing into the window while
+        // it closes is what nwg reported as "Parent of handler ... unbound".
+        self.ui.timer.stop();
         self.ui.window.set_visible(false);
         nwg::stop_thread_dispatch();
     }
